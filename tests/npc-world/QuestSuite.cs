@@ -13,7 +13,7 @@ internal static class QuestSuite
         var library = NpcDeckLibrary.Parse(Program.Data("decks-v1.json"));
         var skills = SkillCatalog.Parse(Program.Data("skills-v1.json"));
         var decks = library.Admitted.Where(d => d.Cards.Any(c => QuestValue.IsQuest(c.Id))).ToArray();
-        Program.Require(decks.Length == 8, "update explicit NPC quest coverage when shipped inventory changes");
+        Program.Require(decks.Length == 9, "update explicit NPC quest coverage when shipped inventory changes");
         int decisions = 0;
         foreach (var deck in decks) {
             var plan = AutoDeckPlan.Derive(deck);
