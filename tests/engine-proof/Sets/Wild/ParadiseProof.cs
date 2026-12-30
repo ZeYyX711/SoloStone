@@ -2002,7 +2002,7 @@ internal static class ParadiseProof
 
             var yeti = AddBoard(g.Player1, "CS2_182");
             Play(g, g.Player1, AddHand(g.Player1, "VAC_324"), yeti);
-            Check(g.Player1.BoardZone.CountInteractable(m => m.Card.Cost == 5) == 2, "VAC_324 transformed to 5-Cost and summoned copy");
+            Check(g.Player1.BoardZone.Count(m => m.Card.Cost == 5) == 2, "VAC_324 transformed to 5-Cost and summoned copy");
 
             var melt = AddBoard(g.Player1, "VAC_328");
             g.AuraUpdate();

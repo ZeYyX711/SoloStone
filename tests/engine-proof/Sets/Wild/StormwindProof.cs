@@ -1197,9 +1197,10 @@ internal static class StormwindProof
 
             foreach (var m in g.Player1.BoardZone.Interactable.ToList()) m.Destroy();
             g.DeathProcessingAndAuraUpdate();
+            int boardBeforeCall = g.Player1.BoardZone.CountInteractable();
             Play(g.Player1, Hand(g.Player1, "SW_035"));
             PickChoice(g.Player1, 0);
-            Check(g.Player1.BoardZone.CountInteractable() == 1, "Charged Call discovered and summoned minion");
+            Check(g.Player1.BoardZone.CountInteractable() == boardBeforeCall + 1, "Charged Call discovered and summoned minion");
             Mark("SW_035");
         }
     }

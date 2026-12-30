@@ -863,9 +863,10 @@ internal static class NathriaProof
             Play(gVashj, gVashj.Player1, AddHand(gVashj.Player1, "REV_920"), vashj);
             Check(vashj.Zone == gVashj.Player1.BoardZone, "REV_920 on Vashj summons +2 minion while keeping Vashj");
 
-            Play(gVashj, gVashj.Player1, AddHand(gVashj.Player1, "REV_917"));
-            Generic.AttackBlock(gVashj.Player1, gVashj.Player1.Hero, gVashj.Player2.Hero, false, false);
-            Check(gVashj.Player1.BoardZone.Interactable.Any(m => m.Card.IsRace(Race.TOTEM)), "REV_917 summons basic Totem after hero attack");
+            var gChisel = NewGame(CardClass.SHAMAN, CardClass.MAGE);
+            Play(gChisel, gChisel.Player1, AddHand(gChisel.Player1, "REV_917"));
+            Generic.AttackBlock(gChisel.Player1, gChisel.Player1.Hero, gChisel.Player2.Hero, false, false);
+            Check(gChisel.Player1.BoardZone.Interactable.Any(m => m.Card.IsRace(Race.TOTEM)), "REV_917 summons basic Totem after hero attack");
 
             var gParty = NewGame(CardClass.SHAMAN, CardClass.MAGE);
             var pft = AddHand(gParty.Player1, "REV_935");
