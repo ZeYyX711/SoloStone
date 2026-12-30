@@ -85,7 +85,7 @@ public sealed partial class DeckPlanEvaluator : IStateEvaluator
         double value = (w.OwnLife * k.OwnLife) * LifeUtility(own.EffectiveLife, turn, true)
             - (w.EnemyLife * k.EnemyLife) * LifeUtility(enemy.EffectiveLife, turn, false)
             + BoardTotal(own, enemy, ref ownDraws, ref enemyDraws, true) * k.OwnBoard
-            - BoardTotal(enemy, own, ref enemyDraws, ref ownDraws, false) * k.EnemyBoard + Hand(hand, own.BaseMana)
+            - BoardTotal(enemy, own, ref enemyDraws, ref ownDraws, false) * k.EnemyBoard + Hand(hand, own.BaseMana, turn)
             + Math.Min(8, hand.Where(c => !c.Unknown && c.Cost <= Math.Min(own.MaxMana, own.BaseMana + 1))
                 .Sum(c => Math.Min(4, Math.Max(0, Cards.FromId(c.CardId).Cost - c.Cost)))) * k.Discount
             // Opponent resource value uses public capacity/debt only, never hidden hand demand.
@@ -268,14 +268,14 @@ public sealed partial class DeckPlanEvaluator : IStateEvaluator
         if (card.CardId == "JAIL_457") return own.Board.Count > 0;
         return true;
     }
-    internal double Hand(IEnumerable<FairCard> cards, int baseMana = 10)
+    internal double Hand(IEnumerable<FairCard> cards, int baseMana = 10, int turn = -1)
     {
         if (Brain?.HandFlat == null)
-            return cards.Sum(c => c.Unknown ? 5.5 * k.UnknownCard : HandCard(c, baseMana)) * k.Hand;
+            return cards.Sum(c => c.Unknown ? 5.5 * k.UnknownCard : HandCard(c, baseMana, turn)) * k.Hand;
         int count = cards.Count();
         return (Math.Min(4, count) * Brain.HandFlat.Value + Math.Max(0, Math.Min(7, count) - 4) * Brain.HandTail) * k.Hand;
     }
-    private double HandCard(FairCard card, int baseMana = 10)
+    private double HandCard(FairCard card, int baseMana = 10, int turn = -1)
     {
         var printed = Cards.FromId(card.CardId);
         // Keep printed cost as floor (so discounting never lowers Hand() value) and attenuate unplayable bricks early.
@@ -283,6 +283,7 @@ public sealed partial class DeckPlanEvaluator : IStateEvaluator
         int window = Math.Max(3, baseMana + 2);
         double effectiveCost = rawCost <= window ? rawCost : window + 0.25 * (rawCost - window);
         double generic = 2 + effectiveCost * W.Hand;
+        if (HeldSpellValue) generic = Math.Max(generic, HeldSpellFloor(card, turn));
 #if ENGINE_SOURCE
         if (printed[GameTag.FORGED] != 0) generic += 6.0;
 #endif
