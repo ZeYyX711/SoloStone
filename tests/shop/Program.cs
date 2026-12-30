@@ -73,6 +73,12 @@ try {
     Check(typeof(LocalMatchRecord).GetField("Ladder") != null, "settlement must reserve durable ladder receipt");
     var library = RecipeLibrary.LoadText(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "recipes-v1.json")));
     var shop = LocalShop.Default;
+    Check(library.Recipes.All(r => ShopZhCN.Decks.TryGetValue(r.Id, out var text)
+        && text.Title.Length is > 0 and <= 16 && text.Preview.Length is > 0 and <= 60
+        && !text.Title.Concat(text.Preview).Any(char.IsAsciiLetter)), "Chinese shop recipe titles and previews");
+    Check(shop.Products.Where(p => p.Kind is "Board" or "HubTheme").All(p =>
+        ShopZhCN.Scenery.TryGetValue(p.Id, out var label) && label.Length > 0 && !label.Any(char.IsAsciiLetter)),
+        "Chinese shop board and theme labels");
     Check(shop.Products.Where(p => p.Kind == "HeroSkin").All(p => p.Id == "heroskin-" + p.HeroSkin), "real stable hero product IDs replace placeholders");
     NoPackGrantTests.Run(root);
     CraftingLedgerTests.Run(root);
