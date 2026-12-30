@@ -15,6 +15,9 @@ internal static class LocalizedCardText
     internal const string English = "enUS";
     private static readonly object gate = new object();
     private static readonly Dictionary<string, Dictionary<string, Entry>> loaded = new Dictionary<string, Dictionary<string, Entry>>(StringComparer.Ordinal);
+    // Only a successful lookup can occupy a slot, with at most one English revision per locale and card.
+    private static readonly Dictionary<(string locale, string id), (string english, string raw)> translated =
+        new Dictionary<(string, string), (string, string)>();
 
     // A translation and the key of the English text it translates (Key). Used only while the engine still plays that English text.
     internal struct Entry { internal string Key, Text; }
@@ -94,6 +97,23 @@ internal static class LocalizedCardText
         locale = Normalize(locale);
         if (locale == null) return Status.English;
         if (string.IsNullOrEmpty(engineId)) return Status.NoEntry;
+        lock (gate)
+        {
+            var key = (locale, engineId);
+            if (translated.TryGetValue(key, out var hit) && hit.english == engineText)
+            {
+                raw = hit.raw;
+                return Status.Localized;
+            }
+            var status = Translate(locale, engineId, engineText, out raw);
+            if (status == Status.Localized) translated[key] = (engineText, raw);
+            return status;
+        }
+    }
+
+    private static Status Translate(string locale, string engineId, string engineText, out string raw)
+    {
+        raw = null;
         var texts = Load(locale);
         if (texts == null) return Status.NoFile;
         if (locale == "zhCN" && ChineseSupplements.TryGetValue(engineId, out Entry supplement)
@@ -127,7 +147,7 @@ internal static class LocalizedCardText
         }
     }
 
-    internal static void Reset() { lock (gate) loaded.Clear(); }
+    internal static void Reset() { lock (gate) { loaded.Clear(); translated.Clear(); } }
 
     internal static Dictionary<string, Entry> Read(Stream stream, string locale)
     {

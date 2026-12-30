@@ -102,8 +102,9 @@ internal static class LocalNativeText
     }
 
     // A modular builder's own text is only its two part slots ("{0} {1}", "{0}\n{1}"); counters like Jade's "{0}/{1}" keep text.
-    private static bool IsBuilderTemplate(string text) => text != null
-        && System.Text.RegularExpressions.Regex.IsMatch(text.Trim(), @"^\{0\}\s+\{1\}$");
+    private static readonly System.Text.RegularExpressions.Regex BuilderTemplate =
+        new System.Text.RegularExpressions.Regex(@"^\{0\}\s+\{1\}$");
+    private static bool IsBuilderTemplate(string text) => text != null && BuilderTemplate.IsMatch(text.Trim());
 
     internal static bool TryGetOverride(bool staged, string cardId, Func<string, string> defaultVariant,
         string locale, out string text)
