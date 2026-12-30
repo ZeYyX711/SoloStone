@@ -63,6 +63,9 @@ namespace SabberStoneCore.Tasks
 			=> ComplexTask.Create(
 				new FuncNumberTask(p =>
 				{
+					// Doubled settlements or bypassed ReqTotemicCall can reach here with a full board or all 4 totems present.
+					if (p.Controller.BoardZone.IsFull)
+						return 0;
 					ReadOnlySpan<Minion> minions = p.Controller.BoardZone.GetSpan();
 					Span<int> notContained = stackalloc int[4];
 					int k = 0;
@@ -83,6 +86,8 @@ namespace SabberStoneCore.Tasks
 						if (!flag)
 							notContained[k++] = i;
 					}
+					if (k == 0)
+						return 0;
 					Entity.FromCard(p.Controller, Cards.FromId(entourage[notContained[
 							p.Game.Random.Next(k)]]),
 						null, p.Controller.BoardZone);
