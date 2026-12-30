@@ -69,8 +69,8 @@ internal static class WelcomeGiftTests
                 "welcome grants Normal M.O.T.H.E.R. only when admitted by this build");
             string summary = LocalWelcomeGift.CardSummary(p.Welcome);
             int admitted = expected.Where(row => LocalProfile.KnownLedgerCard(row.Id)).Select(row => row.Id).Distinct().Count();
-            check(!new[] { "BE_036", "BE_EVENT_100", "BE_EVENT_101", "BE_EVENT_102" }.All(LocalCardCatalog.ActiveMetaExtraCards.Contains) || admitted == 22,
-                "the regenerated catalog grants all 22 welcome cards");
+            check(!new[] { "BE_036", "BE_EVENT_100", "BE_EVENT_101", "BE_EVENT_102", "BE_EVENT_103", "BE_EVENT_104", "BE_EVENT_105", "BE_EVENT_106", "BE_EVENT_107", "BE_EVENT_108" }.All(LocalCardCatalog.ActiveMetaExtraCards.Contains) || admitted == 28,
+                "the regenerated catalog grants all 28 welcome cards");
             check(summary == admitted + " cards (" + expected.Sum(row => Granted(row.Id, row.Count)) + " copies) added to your collection.",
                 "welcome summary counts every actual card reward in one scroll line");
             granted = File.ReadAllBytes(first);
@@ -84,9 +84,15 @@ internal static class WelcomeGiftTests
 
         GrantOnlyPurchases(check, reject, Read(first), dir);
 
-        // An earlier build recorded these rows as zero before admission; a later catalog never re-grants them.
+        // An earlier V2 build recorded these rows as zero before admission; a later catalog never re-grants them.
         string earlierCatalog = NewPath("earlier-catalog");
         var earlierGift = Read(first);
+        earlierGift.Welcome.Version = 2;
+        var v3OnlyIds = new[] { "BE_EVENT_103", "BE_EVENT_104", "BE_EVENT_105", "BE_EVENT_106", "BE_EVENT_107", "BE_EVENT_108" };
+        earlierGift.Welcome.Cards.RemoveAll(row => v3OnlyIds.Contains(row.CardId));
+        earlierGift.Collection.RemoveAll(row => v3OnlyIds.Contains(row.Id));
+        earlierGift.PremiumCollection.RemoveAll(row => v3OnlyIds.Contains(row.Id));
+        earlierGift.UnseenCards.RemoveAll(row => v3OnlyIds.Contains(row.Id));
         var waitingIds = new[] { "BE_036", "BE_EVENT_100", "BE_EVENT_101", "BE_EVENT_102" };
         foreach (var row in earlierGift.Welcome.Cards.Where(row => waitingIds.Contains(row.CardId))) row.Count = 0;
         earlierGift.Collection.RemoveAll(row => waitingIds.Contains(row.Id));
@@ -132,32 +138,32 @@ internal static class WelcomeGiftTests
             && p.OwnedCount("CATA_EVENT_000") == 2 && p.OwnedCount("CATA_EVENT_000", 1) == 2
             && cappedBytes.SequenceEqual(File.ReadAllBytes(capped)), "capped receipt resumes presentation after restart without adding copies");
 
-        // Simulate the next release dropping the V2 event cards. Saved receipts dispatch by their own version.
+        // Simulate the next release dropping the V3 event cards. Saved receipts dispatch by their own version.
         var tables = (Dictionary<int, (string Id, int Normal, int Golden)[]>)typeof(LocalWelcomeGift)
             .GetField("tables", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
         try {
-            tables.Add(3, new[] { ("BE_036", 1, 0) });
-            check(LocalWelcomeGift.Version == 3 && LocalWelcomeGift.Table(1).Count == 0
-                && LocalWelcomeGift.Table(2).Count == 43 && LocalWelcomeGift.Cards.Count == 1
+            tables.Add(4, new[] { ("BE_036", 1, 0) });
+            check(LocalWelcomeGift.Version == 4 && LocalWelcomeGift.Table(1).Count == 0
+                && LocalWelcomeGift.Table(2).Count == 43 && LocalWelcomeGift.Table(3).Count == 55 && LocalWelcomeGift.Cards.Count == 1
                 && LocalWelcomeGift.Table(99) == null, "version lookup keeps historical tables when the current gift changes");
             using (var p = new LocalProfile(first)) {
-                check(p.Welcome.Version == 2 && LocalWelcomeGift.IsKnown(p.Welcome) && GiftCards(p)
-                    && !p.GrantWelcomeIfNew(), "V2 receipt survives a changed V3 current table without regranting");
+                check(p.Welcome.Version == 3 && LocalWelcomeGift.IsKnown(p.Welcome) && GiftCards(p)
+                    && !p.GrantWelcomeIfNew(), "V3 receipt survives a changed V4 current table without regranting");
                 p.SelectCardBack(0);
             }
-            check(granted.SequenceEqual(File.ReadAllBytes(first)), "future-version validation preserves V2 save bytes");
-            string future = NewPath("gift-v3");
-            using (var p = new LocalProfile(future)) check(p.GrantWelcomeIfNew() && p.Welcome.Version == 3
+            check(granted.SequenceEqual(File.ReadAllBytes(first)), "future-version validation preserves V3 save bytes");
+            string future = NewPath("gift-v4");
+            using (var p = new LocalProfile(future)) check(p.GrantWelcomeIfNew() && p.Welcome.Version == 4
                 && p.Welcome.Cards.Count == 1 && p.Welcome.Cards[0].CardId == "BE_036", "new profiles use the current gift version");
-            using (var p = new LocalProfile(future)) check(!p.GrantWelcomeIfNew() && p.Welcome.Version == 3, "changed gift persists once across restart");
+            using (var p = new LocalProfile(future)) check(!p.GrantWelcomeIfNew() && p.Welcome.Version == 4, "changed gift persists once across restart");
             var grantOnly = (HashSet<string>)typeof(LocalCrafting).GetField("GrantOnlyIds", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
             check(!LocalWelcomeGift.Cards.Any(row => row.CardId == "CATA_EVENT_000")
                 && grantOnly.SetEquals(LocalWelcomeGift.HistoricalCardIds)
                 && LocalCrafting.GetIneligibility("CATA_EVENT_000") == CraftIneligibility.GrantOnly,
-                "a card present only in the historical V2 table stays GrantOnly");
+                "a card present only in the historical table stays GrantOnly");
 
             // A table ID retired from the DB keeps structural checks, but cannot be checked against a live cap.
-            tables[3] = new[] { ("WELCOME_RETIRED_TEST", 2, 0) };
+            tables[4] = new[] { ("WELCOME_RETIRED_TEST", 2, 0) };
             var retired = Read(future);
             retired.Welcome.Cards = new List<LocalOwnedCardGrant> {
                 new LocalOwnedCardGrant { CardId = "WELCOME_RETIRED_TEST", Count = 0, OwnedBefore = 0 } };
@@ -168,7 +174,7 @@ internal static class WelcomeGiftTests
                 retired.Welcome.Cards[0].Count = count; Write(future, retired);
                 reject(() => { using var p = new LocalProfile(future); }, "unknown ID still rejects structurally invalid count " + count);
             }
-        } finally { tables.Remove(3); }
+        } finally { tables.Remove(4); }
 
         // Both directions of rarity correction preserve the historical playset, independently for each premium.
         foreach (var (id, rarity) in new[] { ("CATA_EVENT_000", Rarity.LEGENDARY), ("JAIL_EVENT_100", Rarity.EPIC) }) {
@@ -185,7 +191,7 @@ internal static class WelcomeGiftTests
         var allCardsOptions = new ProfileOptions { AllCards = true };
         using (var p = new LocalProfile(allCards, allCardsOptions)) {
             p.PersistNewProfile(allCardsOptions);
-            check(p.Welcome.Version == LocalWelcomeGift.Version && p.Welcome.Cards.Count == 43
+            check(p.Welcome.Version == LocalWelcomeGift.Version && p.Welcome.Cards.Count == 55
                 && definitions.Where(row => row.Premium == 1).All(row => p.OwnedCount(row.CardId, 1) == Granted(row.CardId, row.Count)),
                 "AllCards creation keeps Golden welcome copies at the playset cap");
         }
@@ -268,7 +274,7 @@ internal static class WelcomeGiftTests
         // Tampered receipts are rejected on load.
         var saved = Read(first);
         var tampers = new (string Name, Action<LocalProfileData> Change)[] {
-            ("version", d => d.Welcome.Version = 3), ("pack type", d => d.Welcome.PackType = "CATACLYSM"), ("packs", d => d.Welcome.Packs = 11),
+            ("version", d => d.Welcome.Version = 4), ("pack type", d => d.Welcome.PackType = "CATACLYSM"), ("packs", d => d.Welcome.Packs = 11),
             ("gold", d => d.Welcome.Gold = 5000), ("dust", d => d.Welcome.Dust = 0), ("kit id", d => d.Welcome.KitId = "kit:other"),
             ("kit cap", d => d.Welcome.KitGoldCap = 9999), ("kit missing", d => d.DeckKits.RemoveAll(k => k.Id == LocalWelcomeGift.KitId)),
             ("saved kit cap", d => d.DeckKits.Single(k => k.Id == LocalWelcomeGift.KitId).GoldCap = 9999),

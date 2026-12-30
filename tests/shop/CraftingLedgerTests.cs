@@ -80,9 +80,9 @@ internal static class CraftingLedgerTests
             var empty = new[] { new LocalCardCount { Id = "BE_036", Count = 0 } };
             Check(!NativeUIProjection.NativeCollectiblePool(Array.Empty<string>(), empty).Contains("BE_036")
                 && NativeUIProjection.DisplayableSetIds(new[] { motherSet }, empty).Contains(motherSet), "zero-owned M.O.T.H.E.R. stays hidden while BE is visible");
-            var outside = new[] { new LocalCardCount { Id = "BE_EVENT_103", Count = 2 }, new LocalCardCount { Id = "BE_152", Count = 1 } };
+            var outside = new[] { new LocalCardCount { Id = "BE_EVENT_999", Count = 2 }, new LocalCardCount { Id = "BE_152", Count = 1 } };
             var outsidePool = NativeUIProjection.NativeCollectiblePool(Array.Empty<string>(), outside);
-            Check(!outsidePool.Contains("BE_EVENT_103") && ownedPool.Contains("BE_152")
+            Check(!outsidePool.Contains("BE_EVENT_999") && ownedPool.Contains("BE_152")
                 && NativeUIProjection.DisplayableSetIds(new[] { motherSet }, outside).Contains(motherSet),
                 "BE cards are available, unadmitted event grants stay hidden");
             Check(ownedPool.Except(pool).OrderBy(id => id).SequenceEqual(grants.Except(pool).OrderBy(id => id)),

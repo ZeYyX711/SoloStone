@@ -26,8 +26,8 @@ internal static class PremiumPackChecks
         string seedPath = Path.Combine(dir, "seed.xml");
         const int seed = 74;
         var fixture = FairPackRules.Generate(FairPackRules.Standard, 2, seed, 9, Before, _ => 0);
-        Check(string.Join(",", fixture.CardIds.Select((id, slot) => LocalPackCard.ReceiptKey(id, fixture.Premiums[slot])))
-            == "JAIL_831:3,TIME_860:1,EDR_110,TLC_835,EDR_477", "Golden/Signature rule-2 corpus");
+        string actualCorpus = string.Join(",", fixture.CardIds.Select((id, slot) => LocalPackCard.ReceiptKey(id, fixture.Premiums[slot])));
+        Check(actualCorpus == "CATA_300:3,TIME_014:1,TIME_216,JAIL_877,CATA_138", "Golden/Signature rule-2 corpus: " + actualCorpus);
         using (var profile = new LocalProfile(seedPath)) profile.CommitChange(next => {
             next.PackSeed = seed; next.PackSequence = 9;
             next.PackCounters.Single(row => row.PackType == FairPackRules.Standard).Counters = Before.Copy();
@@ -116,19 +116,20 @@ internal static class PremiumPackChecks
     }
     private static void DeferredProgression(string path, int count)
     {
-        const string target = "TIME_860";
-        var targetReward = LocalClassRewards.ActiveRewards.Single(row => row.CardId == target && row.Hero == "HERO_08");
+        const string target = "TIME_014";
+        const string hero = "HERO_02";
+        var targetReward = LocalClassRewards.ActiveRewards.Single(row => row.CardId == target && row.Hero == hero);
         int threshold = LocalCardMastery.Tiers(target, 0).First().RequiredWins;
         var rarity = Cards.FromId(target).Rarity;
-        var mateReward = LocalClassRewards.ActiveRewards.First(row => row.Hero == "HERO_08" && row.Premium == 1 && row.CardId != target
+        var mateReward = LocalClassRewards.ActiveRewards.First(row => row.Hero == hero && row.Premium == 1 && row.CardId != target
             && FairPackRules.Eligible(FairPackRules.Standard, 2).Any(card => card.Id == row.CardId && card.Rarity == rarity));
         string mate = mateReward.CardId;
         var core = LocalShop.StandardCollectionCards.Where(card => LocalCardCatalog.IsCore(card.Id) && card.Rarity != Rarity.LEGENDARY
-            && LocalDecks.IsAllowedInDeck(card, CardClass.MAGE)).Take(14).Select(card => card.Id).ToArray();
+            && LocalDecks.IsAllowedInDeck(card, CardClass.SHAMAN)).Take(14).Select(card => card.Id).ToArray();
         string[] keys; LocalCustomDeck deck; string beforeLedger, beforePremium, beforeNormal;
         using (var profile = new LocalProfile(path)) {
             profile.CommitChange(next => { foreach (string id in core) Add(next, id, 0, 2); Add(next, target, 0, 1); Add(next, mate, 0, 1); return true; });
-            deck = profile.CreateDraft("Pending progression", "HERO_08");
+            deck = profile.CreateDraft("Pending progression", hero);
             profile.SaveDraft(deck.Id, deck.Name, deck.Hero, core.SelectMany(id => new[] { id, id }).Concat(new[] { target, mate }), 0);
             deck = profile.GetDraft(deck.Id);
             for (int i = 0; i < threshold - 1; i++) Win(profile, deck, i);
@@ -137,7 +138,7 @@ internal static class PremiumPackChecks
             Check(packs[0].Cards.Any(card => card.Id == target && card.Premium == 1)
                 && packs[0].Cards.All(card => card.Id != mate), "deferred fixture needs pack Golden and rarity bucket-mate");
             beforePremium = Premium(Read(path)); beforeNormal = Normal(Read(path));
-            profile.CommitChange(next => { next.ClassXp.Single(row => row.Hero == "HERO_08").Xp =
+            profile.CommitChange(next => { next.ClassXp.Single(row => row.Hero == hero).Xp =
                 LocalCoreProgression.LevelThresholds[Math.Max(targetReward.Level, mateReward.Level) - 1] - LocalCoreProgression.Xp("Won", false); return true; });
         }
         using (var profile = new LocalProfile(path)) {
@@ -192,7 +193,7 @@ internal static class PremiumPackChecks
     }
     private static void MasteryPackCopy(string path)
     {
-        const string id = "TIME_860";
+        const string id = "TIME_014";
         using var profile = new LocalProfile(path);
         var pack = profile.BeginNativePack(FairPackRules.Standard);
         Check(pack.Cards.Any(card => card.Id == id && card.Premium == 1), "mastery fixture lacks pack Golden");

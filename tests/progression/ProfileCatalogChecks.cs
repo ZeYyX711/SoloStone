@@ -160,7 +160,7 @@ internal static class ProfileCatalogChecks
                     && (plainWallet ? saved.GoldBalance == LocalWelcomeGift.Gold && saved.DustBalance == LocalWelcomeGift.Dust
                         : saved.GoldBalance >= LocalWelcomeGift.Gold && saved.DustBalance >= LocalWelcomeGift.Dust),
                     "create-save form grants the welcome gift once: " + name);
-                Check(saved.Welcome.Cards.Count == 43 && (saved.Collection.SingleOrDefault(row => row.Id == "BE_036")?.Count ?? 0) == (LocalProfile.KnownLedgerCard("BE_036") ? 1 : 0)
+                Check(saved.Welcome.Cards.Count == LocalWelcomeGift.Cards.Count && (saved.Collection.SingleOrDefault(row => row.Id == "BE_036")?.Count ?? 0) == (LocalProfile.KnownLedgerCard("BE_036") ? 1 : 0)
                     && saved.PremiumCollection.Single(row => row.Id == "CATA_EVENT_000" && row.Premium == 1).Count == 2,
                     "create-save form durably includes the login and Golden event grants: " + name);
                 if (options.StartLegendOne)
