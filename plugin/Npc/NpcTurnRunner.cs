@@ -213,6 +213,9 @@ public sealed class NpcTurnRunner
     public double FreezeSearchMilliseconds { get; private set; }
     public double CoveredSearchMilliseconds { get; private set; }
     public double ArtificialDelayMilliseconds { get; private set; }
+    // Human pacing: the extra think before the current decision's action (0 once spent or when none), telemetry for tests.
+    public double LastDeliberationMilliseconds { get; private set; }
+    private bool deliberated;
     public double MaxSliceMilliseconds { get; private set; }
     // Search per frame while the board animates (keeps animations smooth).
     public double SliceMilliseconds { get; set; } = 10;
@@ -329,6 +332,13 @@ public sealed class NpcTurnRunner
                 return;
             case NpcTurnState.Act:
                 if (!synchronous && clock() < until) return;
+                if (!synchronous && !deliberated)
+                {
+                    deliberated = true;
+                    LastDeliberationMilliseconds = Math.Min(Math.Max(0, 4000 - ArtificialDelayMilliseconds), Deliberation(decision));
+                    if (LastDeliberationMilliseconds > 0)
+                    { ArtificialDelayMilliseconds += LastDeliberationMilliseconds; until = clock() + LastDeliberationMilliseconds; return; }
+                }
                 if (!synchronous && actHold != null)
                 {
                     double hold;
@@ -699,6 +709,7 @@ public sealed class NpcTurnRunner
             }
             if (decision.DriverKind == FastFinish.DriverKind && decision.Action != null
                 && decision.Action.Type != PlayerTaskType.END_TURN) fastFinishing = true;
+            deliberated = false; LastDeliberationMilliseconds = 0;
             until = waitStarted = clock(); State = NpcTurnState.WaitForIdle;
         }
     }
@@ -997,6 +1008,25 @@ public sealed class NpcTurnRunner
         info.ValidationDeadline = search.ValidationDeadline;
         info.ValidationFallback = true;
         return true;
+    }
+    // Human pacing: a person hesitates over a close call, not over an obvious play. Close calls are the searched candidates
+    // whose value is within DeliberationWindow of the chosen one (a 3/3 minion is ~12); a plan step carried over or a
+    // decision without candidates is obvious. The think target grows with them (up to three) and the personality's own
+    // pace, the first decision of a turn counts in full and later ones half, and the search already spent on this decision
+    // counts towards it. Timing only: the action is already chosen.
+    internal const double DeliberationWindow = 4;
+    private double Deliberation(GoldenDecision chosen) => chosen?.Action == null || reuse ? 0
+        : DeliberationMilliseconds(profile.Personality, chosen, actions == 0, decisionWall,
+            MatchRecorder.PersonalityRoll(profile.Version, matchId, publicEventIndex != null ? publicEventIndex() : pauseIndex, "deliberate"));
+    internal static double DeliberationMilliseconds(Personality personality, GoldenDecision chosen, bool firstAction, double searched, double roll)
+    {
+        if (personality == null || chosen?.Action == null || chosen.Candidates == null) return 0;
+        int close = chosen.Candidates.Count(pair => pair.Key != null && !pair.Key.Equals(chosen.Action)
+            && Math.Abs(pair.Value - chosen.Value) <= DeliberationWindow);
+        if (close == 0) return 0;
+        double pace = 1000 * (personality.PreTurnMaxSeconds + personality.ActionMaxSeconds);
+        double target = pace * Math.Min(3, close) / 3 * (firstAction ? 1 : .5) * (.6 + .8 * roll);
+        return Math.Max(0, target - searched);
     }
     private void Pause(bool preTurn)
     {
