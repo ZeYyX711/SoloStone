@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using MiniJSON;
 using SabberStoneCore.Enums;
 using SabberStoneCore.Model;
 using EngineCard = SabberStoneCore.Model.Card;
@@ -132,7 +134,9 @@ public sealed partial class LocalProfile
             }
             next.CoreScheduleVersion = LocalCoreProgression.ScheduleVersion;
         }
-        // Sandbox All decks after All cards, so it only grants copies still missing (never past a playset).
+        // Grant the 11 highest-win-rate Standard meta decks (Chinese names) as editable personal decks with required cards.
+        GrantStarterMetaDecks(next, options.AllCosmetics);
+        // Sandbox All decks after All cards and starter meta decks, so it only grants copies still missing (never past a playset).
         if (options.AllDecks) GrantAllDecks(next, options.AllCosmetics, MaximumCustomDecks);
         if (options.StartLegendOne)
         {
@@ -145,6 +149,108 @@ public sealed partial class LocalProfile
         if (options.AllCosmetics)
             next.SandboxPortraitGrants = LocalShop.EarnedPortraitIds.Distinct(StringComparer.Ordinal).ToList();
         Commit(next);
+    }
+
+    internal sealed class StarterMetaDeckSpec
+    {
+        public string Hero;
+        public string Name;
+        public string SourceDeckId;
+        public string[] Cards;
+        public LocalSideboard[] Sideboards;
+    }
+
+    internal const string StarterMetaDecksResource = "SoloStone.Decks.starter-meta-decks-v1.json";
+    private static readonly Lazy<StarterMetaDeckSpec[]> starterMetaDecks = new Lazy<StarterMetaDeckSpec[]>(LoadStarterMetaDecks);
+    internal static IReadOnlyList<StarterMetaDeckSpec> StarterMetaDecks => starterMetaDecks.Value;
+    internal static int StarterMetaDeckCount => starterMetaDecks.Value.Length;
+
+    private static StarterMetaDeckSpec[] LoadStarterMetaDecks()
+    {
+        using (var stream = typeof(LocalProfile).Assembly.GetManifestResourceStream(StarterMetaDecksResource))
+        {
+            if (stream == null) throw new InvalidOperationException("Missing embedded resource: " + StarterMetaDecksResource);
+            using (var reader = new StreamReader(stream))
+            {
+                var root = (Dictionary<string, object>)Json.Deserialize(reader.ReadToEnd());
+                var rawDecks = (List<object>)root["decks"];
+                var result = new List<StarterMetaDeckSpec>(rawDecks.Count);
+                foreach (Dictionary<string, object> row in rawDecks)
+                {
+                    var cards = ((List<object>)row["cards"]).Cast<string>().ToArray();
+                    var boards = new List<LocalSideboard>();
+                    if (row.TryGetValue("sideboards", out var rawBoardsObj) && rawBoardsObj is List<object> rawBoards)
+                    {
+                        foreach (Dictionary<string, object> sb in rawBoards)
+                        {
+                            boards.Add(new LocalSideboard {
+                                Source = (string)sb["source"],
+                                Cards = ((List<object>)sb["cards"]).Cast<string>().ToList()
+                            });
+                        }
+                    }
+                    result.Add(new StarterMetaDeckSpec {
+                        Hero = (string)row["hero"],
+                        Name = (string)row["name"],
+                        SourceDeckId = (string)row["sourceDeckId"],
+                        Cards = cards,
+                        Sideboards = boards.ToArray()
+                    });
+                }
+                return result.ToArray();
+            }
+        }
+    }
+
+    // Grants the 11 class champion Standard decks with Chinese names as editable personal decks on new saves,
+    // adds only missing card copies (skipping virtual sideboard modules and bundled Fabled companions),
+    // and hides the legacy English player-core-* loaners (still restorable from the Game Menu).
+    private static void GrantStarterMetaDecks(LocalProfileData next, bool allCosmetics)
+    {
+        var decks = StarterMetaDecks;
+        if (decks.Count == 0) return;
+        bool grantedAny = false;
+        foreach (var spec in decks)
+        {
+            if (next.CustomDecks.Count >= MaximumCustomDecks) break;
+            var owned = OwnedAnyVersion(next, allCosmetics);
+            var regularSideCards = spec.Sideboards.SelectMany(board =>
+                board.Cards.Where(id => !LocalDecks.IsVirtualSideboardCard(board.Source, id))).ToArray();
+            var allNeeded = spec.Cards.Concat(regularSideCards).ToList();
+            var bundled = new HashSet<string>(spec.Cards.Concat(regularSideCards).SelectMany(LocalDecks.FabledBundle), StringComparer.Ordinal);
+            foreach (var group in allNeeded.GroupBy(id => id, StringComparer.Ordinal))
+            {
+                if (bundled.Contains(group.Key)) continue;
+                int have = owned.TryGetValue(group.Key, out int count) ? count : 0;
+                int missing = group.Count() - have;
+                if (missing > 0)
+                {
+                    AddDeckCopies(next, group.Key, missing, LocalCardCatalog.IsCore(group.Key));
+                    grantedAny = true;
+                }
+            }
+            EnsureAllocatorAvailable(next.NextCustomDeckId);
+            long deckId = next.NextCustomDeckId++;
+            var saved = new LocalCustomDeck {
+                Id = deckId,
+                SortOrder = deckId,
+                Name = spec.Name,
+                Hero = spec.Hero,
+                Format = StandardFormat,
+                Cards = spec.Cards.ToList(),
+                Sideboards = spec.Sideboards.Select(board => new LocalSideboard {
+                    Source = board.Source,
+                    Cards = board.Cards.ToList()
+                }).ToList()
+            };
+            LocalCrafting.AssignOwnedPremiums(saved, DeckOwnedCount(next, allCosmetics), true);
+            next.CustomDecks.Add(saved);
+        }
+        foreach (var loaner in LocalDecks.PlayerCoreStarterDecks)
+        {
+            if (!next.HiddenLoaners.Contains(loaner.Id)) next.HiddenLoaners.Add(loaner.Id);
+        }
+        if (grantedAny) ReconcileCollectionAchievement(next);
     }
 
     private bool FileExists() => System.IO.File.Exists(path);

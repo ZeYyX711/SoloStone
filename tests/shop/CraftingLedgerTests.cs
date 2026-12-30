@@ -297,9 +297,11 @@ internal static class CraftingLedgerTests
         var slot = ProfileCatalog.Create(legacy, "Infinite", new ProfileOptions { InfiniteDust = true });
         string infinitePath = ProfileCatalog.ProfilePathForId(legacy, slot.Id);
         using (var p = new LocalProfile(infinitePath)) {
-            Check(new LocalCraftingLedger(p).CommitBatch(Common, CraftDirection.Craft, 1, 0).Ok, "infinite upgrade setup");
+            string unownedCommon = LocalCrafting.CraftableCardIds.First(id => SabberStoneCore.Model.Cards.FromId(id).Rarity == Rarity.COMMON
+                && p.OwnedCount(id) == 0 && p.OwnedCount(id, 1) == 0);
+            Check(new LocalCraftingLedger(p).CommitBatch(unownedCommon, CraftDirection.Craft, 1, 0).Ok, "infinite upgrade setup");
             long stored = Read(infinitePath).DustBalance;
-            Check(LocalCrafting.CommitUpgrade(p, Common, 1, 1, 0).Ok && p.DustBalance == ProfileCatalog.UnlimitedDust
+            Check(LocalCrafting.CommitUpgrade(p, unownedCommon, 1, 1, 0).Ok && p.DustBalance == ProfileCatalog.UnlimitedDust
                 && Read(infinitePath).DustBalance == stored && Read(infinitePath).LastCraft.DustDelta == -360, "infinite upgrade keeps stored wallet and nominal receipt");
         }
         string corruptUpgrade = Fresh("upgrade-corrupt", setup: d => d.Collection.Add(new LocalCardCount { Id = Common, Count = 1, Acquired = 1 }));

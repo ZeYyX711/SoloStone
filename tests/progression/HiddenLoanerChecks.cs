@@ -158,7 +158,7 @@ internal static class HiddenLoanerChecks
                     "Sandbox grants only missing copies with a " + (allCards ? "full" : "starter") + " collection");
             }
             using var restored = new LocalProfile(sandboxPath, options);
-            Check(restored.CustomDeckCount == 1 && restored.IsDeckComplete(deckId)
+            Check(restored.CustomDeckCount == 1 + LocalProfile.StarterMetaDeckCount && restored.IsDeckComplete(deckId)
                 && starters.All(restored.IsLoanerHidden) && !restored.StarterGroupClaimed(true),
                 "Sandbox keeps the Standard choice and leaves Classic available");
             Reject(() => restored.ClaimStarter(priest), "Sandbox cannot claim another Standard deck");

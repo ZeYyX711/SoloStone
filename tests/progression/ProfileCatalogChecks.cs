@@ -59,12 +59,15 @@ internal static class ProfileCatalogChecks
                 var savedOptions = ProfileCatalog.OptionsForProfile(legacy, path);
                 Check(savedOptions.AllDecks && File.ReadAllText(Path.Combine(Path.GetDirectoryName(path)!, "profile-options.xml")).Contains("<AllDecks>true</AllDecks>"),
                     "All decks is stored in the save options: " + name);
+                var recipeDecks = saved.CustomDecks.Where(deck => deck.SourceRecipeId != null).ToList();
+                var starterMetaDecks = saved.CustomDecks.Where(deck => deck.SourceRecipeId == null).ToList();
                 Check(saved.Purchases.Count == offered.Count && saved.PurchaseSequence == offered.Count
                     && saved.Purchases.Select(r => r.ProductId).SequenceEqual(offered.Select(product => product.Id))
                     && saved.Purchases.All(r => r.Kind == "Deck" && r.RequestId == LocalProfile.SandboxDeckRequestPrefix + r.ProductId
                         && r.PriceBeforeKit == 0 && r.GoldPaid == 0 && r.KitId == null)
                     && offered.All(product => saved.OwnedRecipes.Contains(product.RecipeId))
-                    && saved.CustomDecks.Count == offered.Count && saved.CustomDecks.Select(deck => deck.SourceRecipeId).SequenceEqual(offered.Select(product => product.RecipeId)),
+                    && starterMetaDecks.Count == LocalProfile.StarterMetaDeckCount
+                    && recipeDecks.Count == offered.Count && recipeDecks.Select(deck => deck.SourceRecipeId).SequenceEqual(offered.Select(product => product.RecipeId)),
                     "every offered deck granted once, in catalogue order, with its recipe and receipt: " + name);
                 Check(saved.GoldBalance >= LocalWelcomeGift.Gold && saved.DeckKits.Single(k => k.Id == LocalWelcomeGift.KitId).RedeemedPurchaseSequence == null,
                     "free decks spend no gold and leave the welcome kit unredeemed: " + name);
@@ -101,7 +104,12 @@ internal static class ProfileCatalogChecks
             using (var plain = new LocalProfile(ProfileCatalog.ProfilePathForId(legacy, ProfileCatalog.Create(legacy, "Decks plain", new ProfileOptions()).Id)))
             {
                 var deck = offered.First(); int price = plain.PurchasePrice(deck.Id);
-                Check(price > 0 && plain.Purchases.Count == 0 && plain.CustomDecks.Count == 0, "a plain save gets no free decks");
+                Check(price > 0 && plain.Purchases.Count == 0
+                    && plain.CustomDecks.Count == LocalProfile.StarterMetaDeckCount
+                    && plain.CustomDecks.Select(d => d.Hero).Distinct().Count() == LocalCoreProgression.Heroes.Count()
+                    && plain.CustomDecks.All(d => plain.IsDeckComplete(d.Id) && d.SourceRecipeId == null && d.Name.Any(ch => ch > 127))
+                    && LocalDecks.PlayerCoreStarterDecks.All(d => plain.IsLoanerHidden(d.Id)),
+                    "a plain save gets no shop decks, and starts with 11 complete Chinese starter meta decks with legacy loaners hidden");
             }
             var plainData = Read(ProfileCatalog.ProfilePathForId(legacy, ProfileCatalog.List(legacy).Single(row => row.Name == "Decks plain").Id));
             plainData.OwnedRecipes.Add(offered.First().RecipeId); Write(tamper, plainData);
