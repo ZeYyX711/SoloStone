@@ -490,6 +490,10 @@ namespace SabberStoneCore.Tasks
             effect = Actions.SecretRules.Unwrap(effect);
             return new CustomTask((game, controller, source, target, stack) =>
             {
+                // One event can queue a secret once per trigger (e.g., Flamestrike/Brawl kills two minions and queues
+                // Avenge twice); only the first entry while the secret is still set may resolve. Commander Rhyssa's
+                // repeat calls effect.Process directly below inside that same entry.
+                if (source is Spell && source.Zone != controller.SecretZone) return;
                 var firing = game.FiringSecrets ??= new System.Collections.Generic.HashSet<int>();
                 if (!firing.Add(source.Id)) return;
                 try
