@@ -377,19 +377,21 @@ TTN_754	TRIGGER	Summon	ReuseFX_Water_OverrideSpawn_Hop_Super:9884a977a6337fb48b4
 WORK_010	TRIGGER	Summon	ReuseFX_Necrotic_DeathKnight_OverrideSpawn_FromGround_Super:18936aca8a333214ba05320a8816a173	None	0	0	217	-1	Dying	0
 VAC_425	POWER	Damage	ReuseFX_Generic_Missile_Cannon_Super_Quick:b426c4a5cc809334c9eb52f1ff182546	Resolved	0	0	0	-1	Effect	0
 TSC_924	POWER	Create	TSCFX_AbyssalCurse_SpawnToHand_Boosh_Super:e497c16238c9e37478acbd5837ad1766	None	0	0	0	-1	Hero	0
-# BE Old God ability generic substitutes (pending retail recording overrides).
+# BE Old God ability recipes (BEFX_* from ChronoClash; remaining rows use generic substitutes).
 BE_009t2	POWER	Damage	ReuseFX_Shadow_Missile_Blast_Small_Super_Simultaneous:e39b07044149c034d9b1d70182afe5b0	Resolved	0	0	0	-1	Effect	0
 BE_009t4	POWER	Draw	ReuseFX_Generic_DrawAndHold_Purple_FriendlySide_Super:9d1d535697b02bd42ad1bcb52d8e3faf	None	0	0	0	-1	Hero	0
-BE_013t1	POWER	Damage	ReuseFX_Shadow_Missile_Blast_Small_Super_Simultaneous:e39b07044149c034d9b1d70182afe5b0	Resolved	0	0	0	-1	Hero	0
-BE_013t2	POWER	BoardBuff	ReuseFX_Arcane_BuffImpact_Shimmer_Super:a2e960b830e9d674a8ef16a644c6927f	Resolved	0	0	0	-1	Hero	0
+BE_013t1	POWER	Damage	BEFX_WrathofCthun_Missile_FX:f2eed388054fe004381907ee015214a5	Resolved	0	0	0	-1	Hero	0
+BE_013t2	POWER	BoardBuff	BEFX_TentaclesofCthun_BuffImpact_Super:a1b79829659635845885ed897bfa975b	Resolved	0	0	0	-1	Hero	0
 BE_013t3	POWER	Damage	ReuseFX_Shadow_Missile_Beam_Small_Super_WithIdle:bb238d677697d26428f69dcf9697992a	Resolved	0	0	0	-1	Hero	0
 BE_013t4	POWER	Summon	ReuseFX_Shadow_OverrideSpawn_Spirit_Super:1f449f45670cf08458b162abb67ca423	None	0	0	0	-1	None	0
-BE_013t6	POWER	Damage	ReuseFX_Shadow_Missile_Beam_Small_Super_WithIdle:bb238d677697d26428f69dcf9697992a	Resolved	0	0	0	-1	Effect	0
+BE_013t6	POWER	Damage	BEFX_GlareofCthun_Missile_Super:dcd2dbe76460640428440d12a6c71dc9	Resolved	0	0	0	-1	Effect	0
 BE_017t3	POWER	Summon	ReuseFX_Shadow_OverrideSpawn_Spirit_Super:1f449f45670cf08458b162abb67ca423	None	0	0	0	-1	None	0
+BE_017t4	POWER	Ability	BEFX_MasteryofNzoth_BuffImpact_Super:3bc9f6ac4bd322041bd4fd3f03ba7551	Resolved	0	0	0	-1	Hero	0
 BE_017t5	POWER	Summon	ReuseFX_Shadow_OverrideSpawn_Spirit_Super:1f449f45670cf08458b162abb67ca423	None	0	0	0	-1	None	0
-BE_784t2	POWER	Summon	ReuseFX_Shadow_OverrideSpawn_Spirit_Super:1f449f45670cf08458b162abb67ca423	None	0	0	0	-1	None	0
-BE_784t2	POWER	Create	ReuseFX_Shadow_SpawnToHand_Super:a9d757d1dd2445340b973453f552679a	None	0	0	0	-1	Hero	0
-BE_784t3	POWER	BoardBuff	ReuseFX_Arcane_BuffImpact_Shimmer_Super:a2e960b830e9d674a8ef16a644c6927f	Resolved	0	0	0	-1	Hero	0
+BE_017t6	POWER	Ability	BEFX_DomainofNzoth_Missile_Super:bf767ce8fd847514382939257c77803f	Resolved	0	0	0	-1	Hero	0
+BE_784t2	POWER	Summon	BEFX_GiftofYShaarj_OverrideSpawn_Super:bdd1937e0440f5544ac81369c26b50ae	None	0	0	0	-1	None	0
+BE_784t2	POWER	Create	BEFX_GiftofYShaarj_SpawntoHand:2318643f52501f342a770066550b24e8	None	0	0	0	-1	Hero	0
+BE_784t3	POWER	BoardBuff	BEFX_BlessingofYShaarj_BuffImpact_Super:3a249be53ef98174486196a899d49cd3	Resolved	0	0	0	-1	Hero	0
 # BE Assemble card generic substitutes (Create/Summon).
 BE_044	POWER	Create	ReuseFX_Shadow_SpawnToHand_Super:a9d757d1dd2445340b973453f552679a	None	0	0	0	-1	Hero	0
 BE_045	POWER	Create	ReuseFX_Shadow_SpawnToHand_Super:a9d757d1dd2445340b973453f552679a	None	0	0	0	-1	Hero	0

@@ -16,7 +16,7 @@ using static Core2026Proof;
 // block context it was taken from.
 internal static class RetailAnimationPlumbingProof
 {
-    private const int RecipeCount = 391; // 366 prior + 12 BE Old God ability + 13 BE Assemble generic recipes.
+    private const int RecipeCount = 393; // 366 prior + 14 BE Old God ability (incl. 8 BEFX_*) + 13 BE Assemble generic recipes.
 
     [GroupProof("retail-animation-plumbing")]
     internal static void Run()

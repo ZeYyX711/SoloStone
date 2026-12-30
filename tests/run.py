@@ -237,7 +237,9 @@ SUITES += [
           'tests/standard-native/StandardNativeTests.csproj', props=['-p:ClientTransport=true'], artifacts='standard-native-client',
           needs_client=True),
     Suite('native-bindings', 'dotnet', 'the plugin\'s bindings: every client method it patches exists in your client libraries, and the pack hook IL',
-          'tests/native-bindings/NativeBindingTests.csproj', needs_client=True, needs_local=PLUGIN_REFERENCES),
+          'tests/native-bindings/NativeBindingTests.csproj',
+          props=['-p:MacClient=true'] if sys.platform == 'darwin' else (),
+          needs_client=True, needs_local=PLUGIN_REFERENCES),
     Suite('native-match', 'dotnet', 'the native match: plugin match logic on recorded games, and the recipe editor of the built plugin (the checks that need no client are in native-match-logic)',
           'tests/native-match/NativeMatchTests.csproj', needs_client=True, prebuild=['plugin/OfflineProbe.csproj'],
           needs_local=PLUGIN_REFERENCES + (CARDDB, FX_CENSUS)),
@@ -500,7 +502,9 @@ class Runner:
                  'sub-spell check would skip (docs/BUILDING.md step 1)')
             return False
         return all(self.step(log, [self.dotnet, 'build', project, '-c', 'Release', '-p:EngineSource=true', '-p:NuGetAudit=false',
-                                   f'-p:SoloStonePython={sys.executable}', '--nologo', '-v', 'quiet', '-m:1'], 'build') for project in suite.prebuild_in_tree_with_client)
+                                   f'-p:SoloStonePython={sys.executable}', '--nologo', '-v', 'quiet', '-m:1',
+                                   *(('-p:MacClient=true',) if sys.platform == 'darwin' and project == 'plugin/OfflineProbe.csproj' else ())],
+                             'build') for project in suite.prebuild_in_tree_with_client)
 
     def run_mono(self, suite, log):
         """A .NET Framework program (the client's runtime): built like a dotnet suite, run under mono (directly on Windows)."""

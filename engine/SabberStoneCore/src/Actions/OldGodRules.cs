@@ -5,6 +5,7 @@ using SabberStoneCore.Enums;
 using SabberStoneCore.Kettle;
 using SabberStoneCore.Model;
 using SabberStoneCore.Model.Entities;
+using SabberStoneCore.Presentation;
 using SabberStoneCore.Tasks;
 using SabberStoneCore.Tasks.SimpleTasks;
 
@@ -96,7 +97,17 @@ namespace SabberStoneCore.Actions
                 if (target != null) g.PowerHistory.Add(new PowerHistoryMetaData { Type = MetaDataType.TARGET,
                     Info = new System.Collections.Generic.List<int> { target.Id } });
             }
-            try { effect(g,c,s,t,stack); g.DeathProcessingAndAuraUpdate(); }
+            try {
+                var cue = g.History ? SubSpellRecipes.FindOwnPower(ability.Card.Id, VisualPhase.Ability) : null;
+                int cueSource = cue == null ? 0
+                    : cue.Source == VisualSource.Effect ? ability.Id
+                    : cue.Source == VisualSource.None ? 0 : c.Hero.Id;
+                int[] cueTargets = cue != null && cue.Targets == VisualTargets.Resolved && target != null
+                    ? new[] { target.Id } : Array.Empty<int>();
+                using (cue != null ? g.PowerHistory.SubSpell(cue.Prefab, cueSource, cueTargets) : null)
+                    effect(g,c,s,t,stack);
+                g.DeathProcessingAndAuraUpdate();
+            }
             finally { if (g.History) g.PowerHistory.Add(PowerHistoryBuilder.BlockEnd()); }
         });
 
