@@ -24,8 +24,8 @@ internal static class LocalizedCardText
     {
         { "BE_008e", new Entry { Key = "3ad3cdcb", Text = "本回合中，你的下一张法术牌的法力值消耗减少（1）点。" } },
         { "BE_221e2", new Entry { Key = "0d82e275", Text = "法力值消耗减少（2）点。" } },
-        { "FP1_025", new Entry { Key = "151c4341", Text = "消灭一个非<b>传说</b>随从，再将其复活并恢复所有生命值。" } },
-        { "LOOT_412", new Entry { Key = "a0f98e7d", Text = "<b>亡语：</b>从你的手牌中召唤一个随从，并将其属性值变为1/1。" } },
+        { "FP1_025", new Entry { Key = "151c4341", Text = "消灭一个非<b>传说</b>随从，然后将其复活，并具有所有生命值。" } },
+        { "LOOT_412", new Entry { Key = "a0f98e7d", Text = "<b>亡语：</b>从你的手牌中召唤一个随从，将其属性值变为1/1。" } },
     };
 
     internal enum Status { English, NoFile, NoEntry, Stale, Localized }

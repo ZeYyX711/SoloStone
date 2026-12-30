@@ -79,6 +79,21 @@ try {
     Check(shop.Products.Where(p => p.Kind is "Board" or "HubTheme").All(p =>
         ShopZhCN.Scenery.TryGetValue(p.Id, out var label) && label.Length > 0 && !label.Any(char.IsAsciiLetter)),
         "Chinese shop board and theme labels");
+    Check(shop.Products.Where(p => p.Kind == "CardBack").All(p => ShopZhCN.CardBacks.ContainsKey(p.CardBack!.Value)),
+        "Chinese shop card back labels cover catalog");
+    Check(shop.Products.Where(p => p.Kind == "Coin").All(p => ShopZhCN.Coins.ContainsKey(p.Coin!.Value)),
+        "Chinese shop coin labels cover catalog");
+    Check(shop.Products.Where(p => p.Kind == "HeroSkin").All(p => ShopZhCN.HeroSkins.ContainsKey(p.HeroSkin!)),
+        "Chinese shop hero skin labels cover catalog");
+    Check(shop.Products.Where(p => p.Kind == "Pet" && p.Pet != null).All(p => ShopZhCN.Pets.ContainsKey(p.Pet!)),
+        "Chinese shop pet labels cover catalog");
+    Check(ShopZhCN.TranslateProductName(shop.Products.First(p => p.Id == "board-random"), "") == "随机已拥有的对战面板"
+        && ShopZhCN.TranslateProductName(shop.Products.First(p => p.Id == "theme-random"), "") == "随机已拥有的主题"
+        && ShopZhCN.TranslateProductName(shop.Products.First(p => p.Id == "board-89"), "") == "疯狂的暗月马戏团"
+        && ShopZhCN.TranslateProductName(shop.Products.First(p => p.Kind == "CardBack" && p.Description == "Darkmoon Faire"), "") == "暗月马戏团"
+        && ShopZhCN.TranslateProductName(shop.Products.First(p => p.Id == "board-141"), "") == "安戈洛龟途"
+        && ShopZhCN.TranslateProductName(shop.Products.First(p => p.Kind == "CardBack" && p.Description == "The Lost City"), "") == "失落之城",
+        "Chinese shop product lookup avoids cross-kind name collisions");
     Check(shop.Products.Where(p => p.Kind == "HeroSkin").All(p => p.Id == "heroskin-" + p.HeroSkin), "real stable hero product IDs replace placeholders");
     NoPackGrantTests.Run(root);
     CraftingLedgerTests.Run(root);

@@ -77,11 +77,20 @@ internal static class NativeFullZhCN
         patched += TryPatch(harmony, "NativeShopDecks", "Header", null, postfix: nameof(ReturnStringPostfix));
         patched += TryPatch(harmony, "NativeShopDecks", "KitLine", null, postfix: nameof(ReturnStringPostfix));
         patched += TryPatch(harmony, "NativeShopDecks", "RarityName", null, postfix: nameof(ReturnStringPostfix));
+        patched += TryPatch(harmony, "NativeShopDecks", "Details",
+            new[] { typeof(LocalShopProduct), typeof(DeckRecipe), typeof(RecipeMissingCopies), typeof(int), typeof(int) },
+            postfix: nameof(ReturnStringPostfix));
         patched += TryPatch(harmony, "NativeShopKitText", "Body", null, postfix: nameof(ReturnStringPostfix));
         patched += TryPatch(harmony, "NativeShopPurchase", "Blocker", null, postfix: nameof(ReturnStringPostfix));
-        patched += TryPatch(harmony, "NativeShopPurchase", "TileName", null, postfix: nameof(ReturnStringPostfix));
+        patched += TryPatch(harmony, "NativeShopPurchase", "TileName", null, postfix: nameof(ShopTileNamePostfix));
         patched += TryPatch(harmony, "NativeShop", "ControllerAction", null, postfix: nameof(ReturnStringPostfix));
-        patched += TryPatch(harmony, "NativeShop", "Description", null, postfix: nameof(ReturnStringPostfix));
+        patched += TryPatch(harmony, "NativeShop", "DisplayName", new[] { typeof(LocalShopProduct) }, postfix: nameof(ShopProductNamePostfix));
+        patched += TryPatch(harmony, "NativeShop", "Description", new[] { typeof(LocalShopProduct), typeof(int) }, postfix: nameof(ShopDescriptionPostfix));
+        patched += TryPatch(harmony, "NativeShop", "RecipeTileText", null, postfix: nameof(ReturnStringPostfix));
+        patched += TryPatch(harmony, "LocalAchievementFeats", "Detail", new[] { typeof(LocalFeat) }, postfix: nameof(ReturnStringPostfix));
+        patched += TryPatch(harmony, "LocalAchievementPresentation", "SavedRewardText", new[] { typeof(LocalAchievementGrantReceipt) }, postfix: nameof(AchievementRewardPostfix));
+        patched += TryPatch(harmony, "LocalAchievementPresentation", "DisplayName", new[] { typeof(string) }, postfix: nameof(ReturnStringPostfix));
+        patched += TryPatch(harmony, "LocalAchievementPresentation", "ToastCaption", new[] { typeof(LocalAchievementGrantReceipt) }, postfix: nameof(AchievementToastPostfix));
         patched += TryPatch(harmony, "NativeArena", "RulesText", null, postfix: nameof(ReturnStringPostfix));
         patched += TryPatch(harmony, "NativeArena", "GoldCostText", null, postfix: nameof(ReturnStringPostfix));
         patched += TryPatch(harmony, "NativeRunModes", "Summary", null, postfix: nameof(ReturnStringPostfix));
@@ -238,6 +247,47 @@ internal static class NativeFullZhCN
         __result = ZhTranslator.Translate(__result);
     }
 
+    private static void ShopProductNamePostfix(LocalShopProduct __0, ref string __result)
+    {
+        if (!IsZhCN() || __0 == null || string.IsNullOrEmpty(__result)) return;
+        string mapped = ShopZhCN.TranslateProductName(__0, null);
+        __result = mapped ?? ZhTranslator.Translate(__result);
+    }
+
+    private static void ShopTileNamePostfix(LocalShopProduct __0, bool __2, ref string __result)
+    {
+        if (!IsZhCN() || __0 == null || string.IsNullOrEmpty(__result)) return;
+        string mapped = ShopZhCN.TranslateTileName(__0, __2, null);
+        __result = mapped ?? ZhTranslator.Translate(__result);
+    }
+
+    private static void ShopDescriptionPostfix(LocalShopProduct __0, int __1, ref string __result)
+    {
+        if (!IsZhCN() || __0 == null || string.IsNullOrEmpty(__result)) return;
+        string mapped = ShopZhCN.TranslateDescription(__0, __1, null);
+        __result = mapped ?? ZhTranslator.Translate(__result);
+    }
+
+    private static void AchievementRewardPostfix(ref string __result)
+    {
+        if (!IsZhCN() || string.IsNullOrEmpty(__result)) return;
+        __result = AchievementsZhCN.TranslateRewardList(__result, ZhTranslator.Translate);
+    }
+
+    private static void AchievementToastPostfix(ref string __result)
+    {
+        if (!IsZhCN() || string.IsNullOrEmpty(__result)) return;
+        int sep = __result.IndexOf(" — ", StringComparison.Ordinal);
+        if (sep > 0)
+        {
+            string title = __result.Substring(0, sep);
+            string suffix = __result.Substring(sep + 3);
+            __result = ZhTranslator.Translate(title) + " — " + ZhTranslator.Translate(suffix);
+            return;
+        }
+        __result = ZhTranslator.Translate(__result);
+    }
+
     private static void TooltipPrefix(ref string __0, ref string __1)
     {
         if (!IsZhCN()) return;
@@ -268,17 +318,6 @@ internal static class NativeFullZhCN
 
 internal static class ZhTranslator
 {
-    // Align SoloStone.Ui.zhCN.json terms with official CN Hearthstone Strings/zhCN/*.txt
-    internal static readonly Dictionary<string, string> UiKeyOverrides = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        { "credits.button", "制作人员" },
-        { "credits.intro.title", "制作人员" },
-        { "options.solostone", "SoloStone 选项" },
-        { "options.tracker", "记牌器选项" },
-        { "help.body", "SoloStone 是由社区推动的免费项目（github.com/KeyStarr/SoloStone）。它永远免费，也绝不会要求你付款。如果有人向你出售 SoloStone，你被骗了，应要求退款。\n\n<b>构筑对战</b> 标准、狂野和经典模式均可进行排名或休闲对战。\n<b>竞技模式</b> 普通、经典和地下竞技模式。\n<b>冒险模式</b> 地下城冒险和女巫森林的怪物狩猎。\n<b>本地合作</b> 两人共用一台电脑，挑战「奈法利安的崛起！」乱斗模式。\n<b>我的收藏</b> 完成成就，在商店用金币购买卡牌包和套牌，或用奥术之尘制作卡牌。\n<b>选项</b> 可启用记牌器或切换到手机界面。想试用解锁内容，可以创建沙盒存档。\n\n需要拥有自己的《炉石传说》客户端。暴雪知识产权声明与贡献者见「制作人员」。\nDiscord：{0}\n\n游戏愉快，享受生活！" },
-        { "language.offer", "要切换为{0}吗？下次启动 SoloStone 时生效，此前仍使用{1}。" },
-    };
-
     private static readonly Dictionary<string, string> ClassNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
         { "DEATHKNIGHT", "死亡骑士" }, { "Death Knight", "死亡骑士" },
@@ -332,6 +371,8 @@ internal static class ZhTranslator
         // Home / Modes / Navigation (official CN Strings/zhCN)
         { "Shop", "商店" },
         { "Store", "商店" },
+        { "Buy items with gold.", "使用金币购买物品。" },
+        { "Not done yet! In the backlog", "尚未完成，已列入计划。" },
         { "Fan-made modes", "玩家自制模式" },
         { "Solo Adventures", "冒险模式" },
         { "Arena", "竞技模式" },
@@ -409,7 +450,7 @@ internal static class ZhTranslator
         { "Classic Decks", "经典套牌" }, { "Cosmetics", "外观" }, { "Hero Skins", "英雄皮肤" },
         { "Mage & Priest", "法师与牧师" }, { "Warlock & Shaman", "术士与萨满祭司" },
         { "Druid & Hunter", "德鲁伊与猎人" }, { "Paladin & Rogue", "圣骑士与潜行者" }, { "Warrior & DK", "战士与死亡骑士" },
-        { "No pet", "不携带宠物" }, { "Pets — 5,000 gold each", "宠物（每只 5,000 金币）" },
+        { "No pet", "不携带宠物" }, { "None", "无" }, { "Pets — 5,000 gold each", "宠物（每只 5,000 金币）" },
         { "Boards", "对战面板" }, { "Random and classic boards", "随机与经典对战面板" },
         { "Expansion boards", "扩展包对战面板" }, { "Game Themes", "主菜单主题" },
         { "Random and Classic", "随机与经典" }, { "Themes", "主题" },
@@ -422,8 +463,10 @@ internal static class ZhTranslator
         { "Buy with gold", "用金币购买" },
         { "Equip", "装备" },
         { "\nEquipped", "\n已装备" },
+        { "Equipped", "已装备" },
         { "Pack", "卡牌包" },
         { "Recipe", "配方" },
+        { "Ready-made", "成品套牌" },
         { " (Recipe)", "（配方）" },
         { "Ready-made deck", "成品套牌" },
         { "Deck", "套牌" },
@@ -439,6 +482,8 @@ internal static class ZhTranslator
         { "Match or rewards pending.", "有未完成的对战或待领取的奖励。" },
         { "A native pack reveal is pending.", "有尚未打开完毕的卡牌包。" },
         { "Unfinished packs", "有尚未完成的卡牌包" },
+        { "The game closed while packs were open, before you pressed Done. Their cards are already in your collection.\n\nOpen Packs and drag a pack to see them again, then press Done.",
+          "上次游戏在开包界面关闭（尚未点击“完成”）。这些卡牌已加入你的收藏。\n\n请前往“开包”，拖动一包查看并点击“完成”。" },
         { "The game closed while packs were open, before you pressed Done. Their cards are already in your collection.\n\nOpen Packs and drag a pack to reveal them.",
           "上次游戏在开包界面关闭（尚未点击“完成”）。这些卡牌已加入你的收藏。\n\n请前往“开包”查看并翻开。" },
         { "No pet in your matches. Click to unequip.", "对战中不显示宠物。点击卸下。" },
@@ -494,6 +539,101 @@ internal static class ZhTranslator
         { "Wild Cards", "狂野卡牌" },
         { "Incomplete deck", "未完成的套牌" },
         { "Acquire missing cards and complete this deck before playing.", "请先获取缺失卡牌并补全套牌后再开始对战。" },
+        { "Deck Unavailable", "套牌不可用" },
+        { "This starter deck can't be played right now. Choose another deck.", "当前无法使用这套初始套牌，请选择其他套牌。" },
+        { "Loaner Decks", "借用套牌" },
+        { "RECIPE SAVED", "配方已保存" },
+        { "RECIPE NOT SAVED", "配方未保存" },
+        { "DECK SAVED", "套牌已保存" },
+        { "Your deck is saved locally. Restart the game to reload it.", "你的套牌已保存至本地，重启游戏后重新加载。" },
+        { "This deck code could not be read.", "无法读取该套牌代码。" },
+        { "Pasting a deck code into an open deck is not available. Copy the code again, close the deck, then use Paste on the deck list.",
+          "暂不支持在已打开的套牌中粘贴套牌代码。请重新复制代码，关闭当前套牌后在套牌列表中使用“粘贴”。" },
+        { "STRATEGY", "对局策略" },
+        { "MULLIGAN", "起手留牌" },
+
+        // Cash In / Season Reset
+        { "Cash in & Reset", "领取并重置" },
+        { "CASH IN", "领取奖励" },
+        { "No rewards earned yet.", "暂未获得奖励。" },
+        { "The installed ranked rewards have changed. Your season was not reset.", "当前排名奖励配置已变更，你的赛季未被重置。" },
+        { "Season card back", "赛季卡背图案" },
+
+        // Duels & Solo Adventures
+        { "Duels", "对决模式" },
+        { "Wizard Duels", "巫师对决" },
+        { "Build a 15-card deck and draft treasures between matches.", "构筑一副15张卡牌的套牌，并在对战之间选取宝藏。" },
+        { "Build a 15-card deck, pick a Hero Power and Signature Treasure, and battle to 12 wins.", "构筑一副15张卡牌的套牌，选择英雄技能和签名版宝藏，向12胜发起挑战。" },
+        { "Season 1: Madness at the Darkmoon Faire", "第一赛季：疯狂的暗月马戏团" },
+        { "Play a free run", "免费进行一轮" },
+        { "Not Enough Gold", "金币不足" },
+        { "Duels Update Required", "需要对决模式更新" },
+        { "Your saved Duels run was created by a newer version of SoloStone. Update SoloStone to continue it without losing your progress.",
+          "你保存的对决进度由更新版本的 SoloStone 创建，请更新后再继续游玩。" },
+        { "Back to Modes", "返回模式选择" },
+        { "Retire Run?", "放弃本轮？" },
+        { "Are you sure you want to retire this run?", "你确定要放弃本轮吗？" },
+        { "Retire", "放弃" },
+        { "Lives", "生命" },
+        { "Open Vault", "打开宝库" },
+        { "Resume Duels Deck", "继续构筑对决套牌" },
+        { "Resume", "继续" },
+        { "Change Hero", "更换英雄" },
+        { "New Draft", "重新选牌" },
+        { "Discard Saved Deck?", "丢弃已保存的套牌？" },
+        { "Discard", "丢弃" },
+        { "Done", "完成" },
+        { "Play Dungeon Run, Monster Hunt, and more offline solo adventures.", "游玩地下城冒险、怪物狩猎及更多离线冒险模式。" },
+        { "Pick a class and defeat eight bosses in a row. Grow your deck with loot and treasures after every win.", "选择一个职业并连续击败八名首领，每次获胜后通过战利品和宝藏强化套牌。" },
+
+        // Match Reward Summary
+        { "Arena rewards are paid when the run ends.", "竞技模式奖励将在本轮结束时发放。" },
+        { "No gold earned.", "未获得金币。" },
+        { "No rewards: the encounter was conceded.", "无奖励：已认输。" },
+        { "No rewards: the encounter was interrupted.", "无奖励：对战已中断。" },
+        { "No gold or packs: the encounter ended before four turns.", "无金币或卡牌包：对战在4回合前结束。" },
+        { "No match rewards: the encounter ended before four turns.", "无对战奖励：对战在4回合前结束。" },
+        { "No match rewards: only victories roll a reward.", "无对战奖励：仅获胜可获得奖励。" },
+        { "No match rewards earned.", "未获得对战奖励。" },
+        { "No rewards earned.", "未获得奖励。" },
+        { "your rival", "你的宿敌" },
+
+        // Expansion EN -> CN (for LocalAchievementPresentation.ExpansionPackName & detail popups)
+        { "The Great Dark Beyond", "深暗领域" },
+        { "Perils in Paradise", "胜地历险记" },
+        { "Caverns of Time", "时光之穴" },
+        { "Whizbang's Workshop", "威兹班的工坊" },
+        { "Showdown in the Badlands", "决战荒芜之地" },
+        { "TITANS", "泰坦诸神" },
+        { "Festival of Legends", "传奇音乐节" },
+        { "March of the Lich King", "巫妖王的进军" },
+        { "Murder at Castle Nathria", "纳斯利亚堡的悬案" },
+        { "Voyage to the Sunken City", "探寻沉没之城" },
+        { "Fractured in Alterac Valley", "奥特兰克的决裂" },
+        { "United in Stormwind", "暴风城下的集结" },
+        { "Forged in the Barrens", "贫瘠之地的锤炼" },
+        { "Madness at the Darkmoon Faire", "疯狂的暗月马戏团" },
+        { "Scholomance Academy", "通灵学园" },
+        { "Ashes of Outland", "外域的灰烬" },
+        { "Descent of Dragons", "巨龙降临" },
+        { "Rise of Shadows", "暗影崛起" },
+        { "Saviors of Uldum", "奥丹姆奇兵" },
+        { "Rastakhan's Rumble", "拉斯塔哈的大乱斗" },
+        { "The Boomsday Project", "砰砰计划" },
+        { "Kobolds & Catacombs", "狗头人与地下世界" },
+        { "The Witchwood", "女巫森林" },
+        { "Knights of the Frozen Throne", "冰封王座的骑士" },
+        { "Journey to Un'Goro", "勇闯安戈洛" },
+        { "Mean Streets of Gadgetzan", "龙争虎斗加基森" },
+        { "Whispers of the Old Gods", "上古之神的低语" },
+        { "The Grand Tournament", "冠军的试炼" },
+        { "Goblins vs Gnomes", "地精大战侏儒" },
+        { "Into the Emerald Dream", "漫游翡翠梦境" },
+        { "The Lost City", "安戈洛龟途" },
+        { "Across the Timeways", "穿越时间流" },
+        { "Cataclysm", "大地的裂变" },
+        { "Escape from Violet Hold", "逃离紫罗兰监狱" },
+        { "Reign of the Black Empire", "黑暗帝国的统治" },
 
         // Co-op
         { "Couch Co-op", "本地双人合作" },
@@ -649,16 +789,65 @@ internal static class ZhTranslator
                 Replace = m => "可用金币：" + m.Groups[1].Value },
             new Rule { Pattern = new Regex(@"^(\d+) wins$", RegexOptions.Compiled),
                 Replace = m => m.Groups[1].Value + " 胜" },
+            new Rule { Pattern = new Regex(@"^([\d,]+) Recipe$", RegexOptions.Compiled),
+                Replace = m => m.Groups[1].Value + " 配方" },
+            new Rule { Pattern = new Regex(@"^([\d,]+) / ([\d,]+) gold$", RegexOptions.Compiled),
+                Replace = m => m.Groups[1].Value + " / " + m.Groups[2].Value + " 金币" },
+            new Rule { Pattern = new Regex(@"^The personal deck limit is (\d+)\.$", RegexOptions.Compiled),
+                Replace = m => "个人套牌数量上限为 " + m.Groups[1].Value + " 套。" },
+            new Rule { Pattern = new Regex(@"^Season (\d+) rewards$", RegexOptions.Compiled),
+                Replace = m => "第 " + m.Groups[1].Value + " 赛季奖励" },
+            new Rule { Pattern = new Regex(@"^(\d+) (Standard|Wild|Classic) packs?$", RegexOptions.Compiled),
+                Replace = m => m.Groups[1].Value + " 包" + PackName(m.Groups[2].Value.ToUpperInvariant()) },
+            new Rule { Pattern = new Regex(@"^Match reward: (.+)$", RegexOptions.Compiled),
+                Replace = m => "对战奖励：" + AchievementsZhCN.TranslateRewardList(m.Groups[1].Value, Translate) },
+            new Rule { Pattern = new Regex(@"^(Loss|Draw) reward: 1/3 of a victory roll \(then pace scaled\)\.$", RegexOptions.Compiled),
+                Replace = m => (m.Groups[1].Value == "Draw" ? "平局" : "败北") + "奖励：胜利基础奖励的 1/3（按成长速度缩放）。" },
+            new Rule { Pattern = new Regex(@"^Rivalry settled with (.+): \+([\d,]+) gold$", RegexOptions.Compiled),
+                Replace = m => "宿敌对决结算（" + Translate(m.Groups[1].Value) + "）：+" + m.Groups[2].Value + " 金币" },
+            new Rule { Pattern = new Regex(@"^Bonus drop: (.+)$", RegexOptions.Compiled),
+                Replace = m => "额外掉落：" + Translate(m.Groups[1].Value) },
+            new Rule { Pattern = new Regex(@"^Achievement rewards? saved\. Open Details\. No ordinary victory reward\.$", RegexOptions.Compiled),
+                Replace = m => "事迹奖励已保存，请点击“详情”查看。无常规胜利奖励。" },
+            new Rule { Pattern = new Regex(@"^(\d+) achievement rewards saved\.\nOpen Feats from the home screen to inspect every condition and exact reward\.$", RegexOptions.Compiled),
+                Replace = m => "已保存 " + m.Groups[1].Value + " 项事迹奖励。\n请在主界面打开“事迹”查看达成条件与具体奖励。" },
             new Rule { Pattern = new Regex(@"One local (.+?) pack\.", RegexOptions.Compiled),
-                Replace = m => "一包「" + PackName(m.Groups[1].Value) + "」卡牌包。" },
+                Replace = m => {
+                    string raw = m.Groups[1].Value;
+                    string name = PackName(raw);
+                    return (raw == "STANDARD" || raw == "CLASSIC" || raw == "WILD")
+                        ? "一包" + name + "。"
+                        : "一包「" + name + "」卡牌包。";
+                } },
             new Rule { Pattern = new Regex(@"Recipe only — cards not included\. You own (\d+) of (\d+) cards\.", RegexOptions.Compiled),
                 Replace = m => "仅配方（不含卡牌）。你已拥有 " + m.Groups[1].Value + "/" + m.Groups[2].Value + " 张。" },
             new Rule { Pattern = new Regex(@"You own all (\d+) cards\.", RegexOptions.Compiled),
                 Replace = m => "你已拥有全部 " + m.Groups[1].Value + " 张卡牌。" },
+            new Rule { Pattern = new Regex(@"You own (\d+) of (\d+) cards\. Missing: (\d+) \((.+?)\) — ([\d,]+) gold\.", RegexOptions.Compiled),
+                Replace = m => "已拥有 " + m.Groups[1].Value + "/" + m.Groups[2].Value + " 张。缺少 " + m.Groups[3].Value + " 张（"
+                    + m.Groups[4].Value.Replace("locked Core ", "未解锁核心 ").Replace("Core ", "核心 ")
+                        .Replace("Common ", "普通 ").Replace("Rare ", "稀有 ").Replace("Epic ", "史诗 ")
+                        .Replace("Legendary ", "传说 ").Replace("Free ", "免费 ").Replace("Other ", "其他 ")
+                    + "）— " + m.Groups[5].Value + " 金币。" },
             new Rule { Pattern = new Regex(@"You own (\d+) of (\d+) cards\. Missing: (.+?) — ([\d,]+) gold\.", RegexOptions.Compiled),
                 Replace = m => "已拥有 " + m.Groups[1].Value + "/" + m.Groups[2].Value + " 张。缺少：" + m.Groups[3].Value.Replace("locked Core ", "未解锁核心 ").Replace("Core ", "核心 ")
                     .Replace("Common ", "普通 ").Replace("Rare ", "稀有 ").Replace("Epic ", "史诗 ")
                     .Replace("Legendary ", "传说 ").Replace("Free ", "免费 ").Replace("Other ", "其他 ") + " — " + m.Groups[4].Value + " 金币。" },
+            new Rule { Pattern = new Regex(@"^Season (\d+) — (.+)\n\n(.+)\n\nYour (.+) rank resets to Bronze 10 and Season (\d+) starts\.$", RegexOptions.Compiled | RegexOptions.Singleline),
+                Replace = m => "第 " + m.Groups[1].Value + " 赛季 — " + m.Groups[2].Value + "\n\n" + m.Groups[3].Value
+                    .Replace(" (Season card back already owned)", "（已拥有本赛季卡背图案）")
+                    .Replace("No rewards earned yet.", "暂未获得奖励。")
+                    .Replace("Season card back", "赛季卡背图案")
+                    .Replace(" Rare cards", " 张稀有卡牌").Replace(" Rare card", " 张稀有卡牌")
+                    .Replace(" Epic card", " 张史诗卡牌")
+                    .Replace(" packs", " 包卡牌包").Replace(" pack", " 包卡牌包")
+                    + "\n\n你的" + TranslateClass(m.Groups[4].Value) + "排名将重置为青铜10，第 " + m.Groups[5].Value + " 赛季即将开始。" },
+            new Rule { Pattern = new Regex(@"^Heroic Duel requires ([\d,]+) Gold \(you have ([\d,]+) Gold\)\.$", RegexOptions.Compiled),
+                Replace = m => "英雄对决需要 " + m.Groups[1].Value + " 金币（当前拥有 " + m.Groups[2].Value + " 金币）。" },
+            new Rule { Pattern = new Regex(@"^(Continue building|Discard) your (.+) deck \((\d+) cards\)\?$", RegexOptions.Compiled),
+                Replace = m => (m.Groups[1].Value == "Discard" ? "确定丢弃已保存的" : "继续构筑你的") + TranslateClass(m.Groups[2].Value) + "套牌（" + m.Groups[3].Value + " 张卡牌）吗？" },
+            new Rule { Pattern = new Regex(@"^Claim (.+)$", RegexOptions.Compiled),
+                Replace = m => "领取「" + Translate(m.Groups[1].Value) + "」" },
             new Rule { Pattern = new Regex(@" Deck kit applied \(up to ([\d,]+) gold\)\. Full price: ([\d,]+) gold\.", RegexOptions.Compiled),
                 Replace = m => " 已应用套牌工具包（最高抵扣 " + m.Groups[1].Value + " 金币）。原价：" + m.Groups[2].Value + " 金币。" },
             new Rule { Pattern = new Regex(@" Deck kit applied\. Full price: ([\d,]+) gold\.", RegexOptions.Compiled),
@@ -692,9 +881,13 @@ internal static class ZhTranslator
             new Rule { Pattern = new Regex(@"^(\d+) card packs?$", RegexOptions.Compiled),
                 Replace = m => m.Groups[1].Value + " 包卡牌包" },
             new Rule { Pattern = new Regex(@"(Classic|Standard|Wild|Underground)? ?Arena rating (\d+)\. ?", RegexOptions.Compiled),
-                Replace = m => (m.Groups[1].Success && m.Groups[1].Value.Length > 0 ? TranslateClass(m.Groups[1].Value) : "") + "竞技模式评分 " + m.Groups[2].Value + "。" },
+                Replace = m => (m.Groups[1].Value == "Underground" ? "地下竞技场"
+                    : m.Groups[1].Value == "Classic" ? "经典竞技模式"
+                    : m.Groups[1].Value == "Standard" ? "标准竞技模式"
+                    : m.Groups[1].Value == "Wild" ? "狂野竞技模式"
+                    : "竞技模式") + "评分 " + m.Groups[2].Value + "。" },
             new Rule { Pattern = new Regex(@"Underground rating (\d+)\. After each non-final loss, draft five more cards and choose 30 for your next game\. ?", RegexOptions.Compiled),
-                Replace = m => "地下竞技模式评分 " + m.Groups[1].Value + "。每次非最终战败后可额外挑选 5 张卡牌并重新组成 30 张出战。" },
+                Replace = m => "地下竞技场评分 " + m.Groups[1].Value + "。每次非最终战败后可额外挑选 5 张卡牌并重新组成 30 张出战。" },
         };
     }
 
@@ -702,6 +895,9 @@ internal static class ZhTranslator
     {
         switch (type)
         {
+            case "STANDARD": return "标准卡牌包";
+            case "CLASSIC": return "经典卡牌包";
+            case "WILD": return "狂野卡牌包";
             case "SPACE": return "深暗领域";
             case "ISLAND_VACATION": return "胜地历险记";
             case "WONDERS": return "时光之穴";
@@ -781,6 +977,10 @@ internal static class ZhTranslator
         if (string.IsNullOrEmpty(input)) return input;
         string direct;
         if (Exact.TryGetValue(input, out direct)) return direct;
+        if (ClassNames.TryGetValue(input, out direct)) return direct;
+        if (ShopZhCN.TryTranslateDeckTitle(input, out direct)) return direct;
+        if (ShopZhCN.TryTranslateDeckPreview(input, out direct)) return direct;
+        if (AchievementsZhCN.Exact.TryGetValue(input, out direct)) return direct;
 
         // Fast bail-out when there are no ASCII letters outside <...> rich-text tags (already Chinese / numeric / punctuation)
         bool hasAsciiLetter = false;
@@ -794,7 +994,25 @@ internal static class ZhTranslator
         }
         if (!hasAsciiLetter) return input;
 
+        string achTranslated = AchievementsZhCN.Translate(input, Translate);
+        if (achTranslated != null) return achTranslated;
+
         string current = input;
+        // Translate multi-line composite texts line by line for deck details / not-enough-gold / rewards popups
+        if (current.IndexOf('\n') >= 0 && (current.Contains(" — Meta") || current.Contains(" — Fan favourite")
+            || current.Contains("\n\nAchievements:\n") || current.StartsWith("Match reward: ", StringComparison.Ordinal)
+            || current.Contains(" / ") && current.EndsWith(" gold", StringComparison.Ordinal)))
+        {
+            current = current.Replace("\n\nAchievements:\n", "\n\n事迹：\n");
+            string[] lines = current.Split('\n');
+            bool changed = false;
+            for (int i = 0; i < lines.Length; i++)
+            {
+                string next = Translate(lines[i]);
+                if (next != lines[i]) { lines[i] = next; changed = true; }
+            }
+            if (changed) current = string.Join("\n", lines);
+        }
         if (current.EndsWith(" gold.", StringComparison.Ordinal))
         {
             int price = current.LastIndexOf(' ', current.Length - 7);
@@ -806,11 +1024,16 @@ internal static class ZhTranslator
             }
         }
         if (current.Contains(" — Meta, ") || current.Contains(" — Fan favourite, "))
+        {
+            int sep = current.IndexOf(" — ", StringComparison.Ordinal);
+            if (sep > 0 && ShopZhCN.TryTranslateDeckTitle(current.Substring(0, sep), out string zhDeck))
+                current = zhDeck + current.Substring(sep);
             current = current.Replace("Ready-made deck — ", "成品套牌 — ").Replace("Recipe — ", "配方 — ")
                 .Replace(" — Meta, ", " — 主流、").Replace(" — Fan favourite, ", " — 热门、")
                 .Replace("、Easy, ", "、简单、").Replace("、Medium, ", "、普通、").Replace("、Hard, ", "、困难、")
                 .Replace("、Aggro", "、快攻").Replace("、Combo", "、组合技").Replace("、Control", "、控制")
                 .Replace("、Midrange", "、中速").Replace("、Tempo", "、节奏");
+        }
         for (int i = 0; i < Rules.Length; i++)
         {
             if (Rules[i].Pattern.IsMatch(current))
@@ -833,6 +1056,8 @@ internal static class ZhTranslator
             current = current.Replace("Nothing missing — ", "无缺失卡牌 — ").Replace(" gold.", " 金币。");
         if (current.IndexOf("\nMissing cards: ", StringComparison.Ordinal) >= 0)
             current = current.Replace("\nMissing cards: ", "\n缺失卡牌：").Replace(" more", " 张");
+        if (current.StartsWith("Missing cards: ", StringComparison.Ordinal))
+            current = "缺失卡牌：" + current.Substring(15).Replace(" more", " 张");
         if (current.IndexOf("\n\nCards:\n", StringComparison.Ordinal) >= 0)
             current = current.Replace("\n\nCards:\n", "\n\n包含卡牌：\n");
         if (current.IndexOf(" · Victory +25", StringComparison.Ordinal) >= 0)
