@@ -49,7 +49,7 @@ internal static class B16OldGodCardsProof
     private static void Unpinned_Cthun(Game g, Controller p, string id) {
         var god = Summon(p,id);
         B16OldGodProof.Use(g,god,"BE_013t1");
-        Core2026Proof.Check(p.Opponent.Hero.Damage == 7,"C'Thun on-board Wrath deals seven base damage");
+        Core2026Proof.Check(p.Opponent.Hero.Damage == 6,"C'Thun on-board Wrath deals six base damage");
         while (p.BoardZone.Count < 7) Summon(p,"CS2_182");
         B16OldGodProof.Use(g,god,"BE_013t4");
         Core2026Proof.Check(p.BoardZone.Count == 7 && CthunRules.Progress(p) == 9,"full board still spends ability and records bit");
@@ -85,8 +85,32 @@ internal static class B16OldGodCardsProof
         Console.WriteLine("B16 N'Zoth bucket=" + count);
     }
     private static void Unpinned_Yshaarj(Game g, Controller p, string id) {
-        // Twenty real Mana paid on minions; the Old God's own ten reaches thirty.
+        // Twenty real Mana paid on minions; the Old God's own nine reaches twenty-nine, not thirty.
         foreach(string prior in new[] { "CS2_222","CS2_222","CS2_200" }) { Play(g,p,prior); StandardSetsProof.ParkBoard(p); }
+        // 37.0.3: Health, Armor, and Corpses payments must NOT count toward Y'Shaarj's 30-Mana threshold.
+        var notReadyG = new Game(new SabberStoneCore.Config.GameConfig {
+            EnableCorpses = true, History = true, Logging = false, RandomSeed = 1,
+            StartPlayer = 1, SkipMulligan = true, Shuffle = false,
+            Player1HeroClass = CardClass.DEATHKNIGHT, Player2HeroClass = CardClass.MAGE });
+        notReadyG.StartGame();
+        var np = notReadyG.Player1;
+        np.BaseMana = 10; np.UsedMana = 0;
+        foreach(string prior in new[] { "CS2_222","CS2_222","CS2_200" }) { np.UsedMana = 0; Play(notReadyG,np,prior); StandardSetsProof.ParkBoard(np); }
+        var nHealth = Add(np, "CS2_186");
+        SabberStoneCore.Actions.CostRules.AddPaymentOverride((Playable)nHealth, SabberStoneCore.Model.Costs.CostPaymentKind.Health);
+        Core2026Proof.Check(notReadyG.Process(PlayCardTask.Any(np, nHealth)), "Health payment play accepted"); StandardSetsProof.ParkBoard(np);
+        np.Hero.Armor = 10;
+        var nArmor = Add(np, "CS2_186");
+        SabberStoneCore.Actions.CostRules.AddPaymentOverride((Playable)nArmor, SabberStoneCore.Model.Costs.CostPaymentKind.Armor);
+        Core2026Proof.Check(notReadyG.Process(PlayCardTask.Any(np, nArmor)), "Armor payment play accepted"); StandardSetsProof.ParkBoard(np);
+        np[GameTag.CORPSES] = 10;
+        var nCorpse = Add(np, "CS2_186");
+        SabberStoneCore.Actions.CostRules.AddPaymentOverride((Playable)nCorpse, SabberStoneCore.Model.Costs.CostPaymentKind.Corpses);
+        Core2026Proof.Check(notReadyG.Process(PlayCardTask.Any(np, nCorpse)), "Corpses payment play accepted"); StandardSetsProof.ParkBoard(np);
+        np.UsedMana = 0; var unreadyGod = (Minion)Play(notReadyG,np,id);
+        Core2026Proof.Check(!unreadyGod.IsImmune,"37.0.3: Health/Armor/Corpses payments do not count toward Y'Shaarj 30-Mana threshold");
+        // Now pay 1 extra Mana on a minion (21 total Mana) + 9-cost Y'Shaarj = 30.
+        Play(g, p, "CS2_168"); StandardSetsProof.ParkBoard(p);
         p.UsedMana = 0; var god = (Minion)Play(g,p,id);
         Core2026Proof.Check(god.IsImmune && !p.Hero.IsImmune,"Battlecry immunity attaches to body, not hero");
         var left = Summon(p,"CS2_182"); var right = Summon(p,"CS2_200"); right.Damage = 2;

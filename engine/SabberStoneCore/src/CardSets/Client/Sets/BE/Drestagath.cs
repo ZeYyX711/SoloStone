@@ -1,4 +1,5 @@
 using System.Linq;
+using SabberStoneCore.Actions;
 using SabberStoneCore.EffectSystem;
 using SabberStoneCore.Enchants;
 using SabberStoneCore.Enums;
@@ -12,7 +13,7 @@ namespace SabberStoneCore.CardSets.Client.Sets
     internal static class Drestagath
     {
         internal const int DbfId = 129945;
-        private static readonly GameTag OldGod = (GameTag)4754;
+        private static readonly GameTag OldGod = OldGodRules.OldGodTag;
         private static OfflinePoolFilter Filter() => new OfflinePoolFilter(type: CardType.MINION,
             cardIds: new[] { "BE_013", "BE_017", "BE_784", "BE_009" });
         internal static PoolRequirement[] DeclarePools() => new[] { new PoolRequirement("four-old-gods", Filter(), new[] { "ROGUE" }) };

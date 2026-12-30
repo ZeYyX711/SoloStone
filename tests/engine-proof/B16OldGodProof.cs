@@ -144,7 +144,7 @@ internal static class B16OldGodProof
         }
         Core2026Proof.Check(CthunRules.Progress(p) == 7,"three external abilities prepare live boundary");
         Use(g,god,"BE_013t4");
-        Core2026Proof.Check(p.BoardZone.Where(m => m.Card.Id == "BE_013t5").All(m => m.AttackDamage == 2 && m.Health == 3),"fourth ability snapshots base before recording own bit");
+        Core2026Proof.Check(p.BoardZone.Where(m => m.Card.Id == "BE_013t5").All(m => m.AttackDamage == 2 && m.Health == 2),"fourth ability snapshots base before recording own bit");
         Core2026Proof.Check(CthunRules.Progress(p) == 15,"fourth on-board ability records ledger");
         var a = p.BoardZone.First(m => m.Card.Id == "BE_013t5");
         Use(g,god,"BE_013t2"); Core2026Proof.Check(a.AttackDamage == 8 && a.Health == 12,"next activation reads live tripled Domain");

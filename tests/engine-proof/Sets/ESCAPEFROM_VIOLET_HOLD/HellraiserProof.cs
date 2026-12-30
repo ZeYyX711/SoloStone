@@ -14,8 +14,8 @@ internal static class HellraiserProof
         deck[0].Cost = 2; deck[1].Cost = 5;
         foreach (var minion in deck.Cast<Minion>()) { minion.AttackDamage = 9; minion.BaseHealth = 10; minion.HasTaunt = true; }
         var source = (Minion)Play(g, p, id);
-        Assert(source.Zone == p.BoardZone && !source.HasTaunt && source[GameTag.TAUNT] == 0,
-            "played Hellraiser has no Taunt");
+        Assert(source.Zone == p.BoardZone && source.HasTaunt && source[GameTag.TAUNT] == 1,
+            "played Hellraiser has Taunt (37.0.2 buff)");
         Assert(Offers(g).Length == 1, "one distinct deck offer");
         int proxy = Offers(g)[0].Id, bound = Bound(Offers(g)[0]), cost = g.IdEntityDic[bound].Cost;
         Assert(Offers(g)[0].Cost == cost, "real deck offer displays bound entity's modified Cost");
@@ -30,12 +30,12 @@ internal static class HellraiserProof
         });
         Deck(p);
         var empty = (Minion)Play(g, p, id);
-        Assert(empty.AttackDamage == 6 && empty.Health == 6 && !empty.HasTaunt && p.Choice == null,
-            "empty deck gives Hellraiser +4/+4 without Taunt, fatigue or a prompt");
+        Assert(empty.AttackDamage == 6 && empty.Health == 6 && empty.HasTaunt && p.Choice == null,
+            "empty deck gives Hellraiser +4/+4 with Taunt, no fatigue or prompt");
         empty.Silence();
         Assert(empty.AttackDamage == 2 && empty.Health == 2, "Silence removes the +4/+4 buff");
         var summoned = Summon(p, id);
-        Assert(summoned.Zone == p.BoardZone && !summoned.HasTaunt && summoned[GameTag.TAUNT] == 0,
-            "summoned Hellraiser has no Taunt");
+        Assert(summoned.Zone == p.BoardZone && summoned.HasTaunt && summoned[GameTag.TAUNT] == 1,
+            "summoned Hellraiser has Taunt (37.0.2 buff)");
     }
 }

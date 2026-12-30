@@ -16,7 +16,7 @@ namespace SabberStoneCore.CardSets.Client.Sets
         {
             card.Implemented = true;
             card.ExcludeFromLegacyRandomPools = true;
-            QuestDefinition.Register(new QuestDefinition(117544, 4, QuestRewardKind.CardToHand, "TLC_817t5"));
+            QuestDefinition.Register(new QuestDefinition(117544, 6, QuestRewardKind.CardToHand, "TLC_817t5"));
             QuestRules.RegisterGroup(117544, "TLC_817t", "TLC_817t2");
             QuestRules.RegisterHandPair("TLC_817t3", "TLC_817t4", "TLC_817t5");
             card.Power = new Power();
@@ -30,7 +30,7 @@ namespace SabberStoneCore.CardSets.Client.Sets
         {
             card.Implemented = true;
             card.ExcludeFromLegacyRandomPools = true;
-            QuestDefinition.Register(new QuestDefinition(card.AssetId, 4, QuestRewardKind.CardToHand, reward));
+            QuestDefinition.Register(new QuestDefinition(card.AssetId, 6, QuestRewardKind.CardToHand, reward));
             QuestRules.RegisterComponent(card.AssetId, 117544);
             card.Power = new Power { Trigger = new Trigger(TriggerType.AFTER_CAST) {
                 TriggerSource = TriggerSource.FRIENDLY,

@@ -22,7 +22,8 @@ namespace SabberStoneCore.Actions
         }
         internal static int DeathrattleSummons(Controller owner) => owner[DeathrattleSummonDelta] +
             owner.Game.HistoryFacts.Query.Summons().Count(f => f.ControllerId == owner.Id && f.Definition.ReadDefinition().Deathrattle);
-        public static OfflinePoolFilter Pool => OfflinePoolFilter.Random(type: CardType.MINION, keyword: (GameTag)4754);
+        internal const GameTag OldGodTag = (GameTag)4754;
+        public static OfflinePoolFilter Pool => OfflinePoolFilter.Random(type: CardType.MINION, keyword: OldGodTag);
         public static string[] Catalog(string id) => id switch {
             "BE_009" => new[] { "BE_009t1", "BE_009t2", "BE_009t3", "BE_009t4" },
             "BE_013" => new[] { "BE_013t1", "BE_013t2", "BE_013t6", "BE_013t4" },
@@ -69,7 +70,7 @@ namespace SabberStoneCore.Actions
                     var body = (Minion)s; var ability = stack.Playables.Last();
                     stack.Number1 = Array.IndexOf(Catalog(s.Card.Id),ability.Card.Id);
                     stack.Number2 = ability.Id;
-                    stack.Number3 = s.Card.Id == "BE_013" && CthunRules.Progress(c) == 15 ? 3 : 1;
+                    stack.Number3 = s.Card.Id == "BE_013" && CthunRules.Progress(c) == 15 ? 4 : 1;
                     s[Used] |= 1 << stack.Number1;
                     s[SpentTag(stack.Number1)] = 1;
                     if (s[FreeTurn] == g.Turn + 1) body.NumAttacksThisTurn++;

@@ -222,8 +222,8 @@ internal static class AnnouncementHookProof
             "variant D: seven eggs die, seven Khelos hatch and live: deaths " + r.NpcMinionDeathsAfterAttack + ", board " + r.NpcBodiesAfterAttack
             + ", hatched " + r.KhelosSummoned);
         foreach (Minion k in npc.BoardZone)
-            Check(k.Card.Id == "DINO_410t" && k.AttackDamage == 9999 && k.BaseHealth == 9999 && k.HasTaunt && (k.Health == 9999 || k.Health == 9000),
-                "every NPC body is a 9999/9999 Taunt Khelos: " + k.Card.Id + " " + k.AttackDamage + "/" + k.Health + "/" + k.BaseHealth);
+            Check(k.Card.Id == "DINO_410t" && k.AttackDamage == 9999 && k.BaseHealth == 9999 && !k.HasTaunt && (k.Health == 9999 || k.Health == 9000),
+                "every NPC body is a 9999/9999 non-Taunt Khelos: " + k.Card.Id + " " + k.AttackDamage + "/" + k.Health + "/" + k.BaseHealth);
         // The attacked egg dies first, so its Khelos hatches before Dracorex's 999 lands and takes it (9000 left); the other six hatch after.
         Check(npc.BoardZone.Count(m => ((Minion)m).Health == 9000) == 1 && npc.BoardZone.Count(m => ((Minion)m).Health == 9999) == 6,
             "one Khelos took the shockwave, six hatched whole: " + string.Join(",", r.NpcBoardAfterAttack));

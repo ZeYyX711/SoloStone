@@ -14,7 +14,7 @@ internal static class Unpinned_AqirSwarmerProof
         Core2026Proof.Check(p.HandZone.Count == 0, "Deathrattle waits for death");
         Kill(g, source);
         Core2026Proof.Check(p.HandZone.Count == 2 && p.HandZone.All(x => x.Card.Id.StartsWith("BE_720t")
-            && x.Card.Id != "BE_720t3" && x.Card.Id != "BE_720t12" && x.Card.Cost == 1
+            && x.Card.Id != "BE_720t3" && x.Card.Id != "BE_720t12" && x.Cost == 0 && x.Card.Cost == 1
             && x is Minion m && m.AttackDamage == 2 && m.Health == 1 && x.Card.IsRace(Race.BEAST)
             && x[GameTag.DISPLAYED_CREATOR] == source.Id), "Unpinned_ClassPoolAndTeal: exact count, fixed other-class tokens, stats and creator");
         

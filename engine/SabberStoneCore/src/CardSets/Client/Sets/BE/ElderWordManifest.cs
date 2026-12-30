@@ -19,7 +19,7 @@ namespace SabberStoneCore.CardSets.Client.Sets
                 RepeatRules.GrantPayload(c,(IPlayable)s,"BE_222e");
             }) };
         }
-        internal static readonly ISimpleTask Payload = new SummonTask("BE_222t");
+        internal static readonly ISimpleTask Payload = new SummonTask("BE_222t", 2);
         internal static void ConfigurePayload(Card card) { card.Implemented=true; card.Power=new Power { PowerTask=Payload }; }
     }
 }
