@@ -6,5 +6,11 @@ internal static class VhWindowEventsCardsProof
         Unpinned_ArrivalOfTheOldGodsProof.Run();
         Unpinned_ArrivalOfTheTitansProof.Run();
         Unpinned_DarkTerraformingProof.Run();
+        TreasureFiendProof.Run();
+        TheFirstCorruptedProof.Run();
+        FallenHorusathProof.Run();
+        ArcaneSealProof.Run();
+        RemnantOfTheEmpireProof.Run();
+        WhispersOfTheOldGodsProof.Run();
     }
 }

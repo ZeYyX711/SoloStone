@@ -264,7 +264,7 @@ internal static class CardFactsProof
             Check(hash.GetString() == actual, "text hash: " + row.GetProperty("id").GetString());
             hashed++;
         }
-        Check(hashed == 6916 + 9128, "text hash count " + hashed);
+        Check(hashed == 6916 + 9136, "text hash count " + hashed);
     }
 
     // Guard against a comparison that cannot fail: each mutation must be seen.

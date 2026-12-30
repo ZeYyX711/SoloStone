@@ -11564,6 +11564,52 @@
       "dependencyIds": []
     },
     {
+      "cardId": "BE_EVENT_103",
+      "dbfId": 129818,
+      "registrationKind": "standard-module",
+      "proofKey": "TreasureFiendProof.Run",
+      "dependencyIds": [
+        "BE_EVENT_103e"
+      ]
+    },
+    {
+      "cardId": "BE_EVENT_104",
+      "dbfId": 132666,
+      "registrationKind": "standard-module",
+      "proofKey": "TheFirstCorruptedProof.Run",
+      "dependencyIds": []
+    },
+    {
+      "cardId": "BE_EVENT_105",
+      "dbfId": 132665,
+      "registrationKind": "standard-module",
+      "proofKey": "FallenHorusathProof.Run",
+      "dependencyIds": []
+    },
+    {
+      "cardId": "BE_EVENT_106",
+      "dbfId": 132663,
+      "registrationKind": "standard-module",
+      "proofKey": "ArcaneSealProof.Run",
+      "dependencyIds": []
+    },
+    {
+      "cardId": "BE_EVENT_107",
+      "dbfId": 132533,
+      "registrationKind": "standard-module",
+      "proofKey": "RemnantOfTheEmpireProof.Run",
+      "dependencyIds": []
+    },
+    {
+      "cardId": "BE_EVENT_108",
+      "dbfId": 132536,
+      "registrationKind": "standard-module",
+      "proofKey": "WhispersOfTheOldGodsProof.Run",
+      "dependencyIds": [
+        "BE_EVENT_108e"
+      ]
+    },
+    {
       "dbfId": 36,
       "cardId": "EX1_573",
       "proofKey": "PastVarietySpellsProof.Run:EX1_573",

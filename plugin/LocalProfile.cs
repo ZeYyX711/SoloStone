@@ -727,9 +727,14 @@ internal static class LocalWelcomeGift
         ("TIME_EVENT_998", 1, 1), ("TIME_EVENT_999", 2, 2), ("TLC_EVENT_400", 2, 2), ("TLC_EVENT_402", 1, 1),
         ("BE_EVENT_100", 2, 2), ("BE_EVENT_101", 2, 2), ("BE_EVENT_102", 2, 2), ("BE_036", 1, 0)
     };
+    // V3 adds the six 37.2 Black Empire event cards (BE_EVENT_103..108) while keeping V2 frozen for historical receipts.
+    private static readonly (string Id, int Normal, int Golden)[] cardsV3 = cardsV2.Concat(new[] {
+        ("BE_EVENT_103", 2, 2), ("BE_EVENT_104", 2, 2), ("BE_EVENT_105", 2, 2),
+        ("BE_EVENT_106", 2, 2), ("BE_EVENT_107", 2, 2), ("BE_EVENT_108", 2, 2)
+    }).ToArray();
     private static readonly Dictionary<int, (string Id, int Normal, int Golden)[]> tables =
         new Dictionary<int, (string Id, int Normal, int Golden)[]> {
-            [1] = Array.Empty<(string, int, int)>(), [2] = cardsV2
+            [1] = Array.Empty<(string, int, int)>(), [2] = cardsV2, [3] = cardsV3
         };
     internal static IEnumerable<string> HistoricalCardIds => tables.Values.SelectMany(table => table).Select(card => card.Id);
     internal static IReadOnlyList<LocalOwnedCardGrant> Cards => Table(Version);

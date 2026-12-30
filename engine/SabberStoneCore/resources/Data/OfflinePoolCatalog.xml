@@ -72,6 +72,11 @@
       <ExtraCard cardId="BE_EVENT_101" set="EVENT" setId="1941" />
       <ExtraCard cardId="BE_EVENT_102" set="EVENT" setId="1941" />
       <ExtraCard cardId="BE_EVENT_103" set="EVENT" setId="1941" />
+      <ExtraCard cardId="BE_EVENT_104" set="EVENT" setId="1941" />
+      <ExtraCard cardId="BE_EVENT_105" set="EVENT" setId="1941" />
+      <ExtraCard cardId="BE_EVENT_106" set="EVENT" setId="1941" />
+      <ExtraCard cardId="BE_EVENT_107" set="EVENT" setId="1941" />
+      <ExtraCard cardId="BE_EVENT_108" set="EVENT" setId="1941" />
     </Meta>
   </Metas>
   <Members>
@@ -10624,9 +10629,9 @@
       <Tag id="321" value="1" />
       <Tag id="791" value="1" />
     </Card>
-    <Card dbfId="120489" cardId="TIME_030" scope="Standard" set="TIME_TRAVEL" proofKey="B14H2CostcastCardsProof.Run" registrationKind="standard-module" type="SPELL" cost="5" attack="0" health="0" rarity="EPIC" spellSchool="SHADOW">
+    <Card dbfId="120489" cardId="TIME_030" scope="Standard" set="TIME_TRAVEL" proofKey="B14H2CostcastCardsProof.Run" registrationKind="standard-module" type="SPELL" cost="7" attack="0" health="0" rarity="EPIC" spellSchool="SHADOW">
       <Class name="WARLOCK" />
-      <Tag id="48" value="5" />
+      <Tag id="48" value="7" />
       <Tag id="199" value="9" />
       <Tag id="202" value="5" />
       <Tag id="203" value="4" />
@@ -11330,13 +11335,13 @@
       <Tag id="1635" value="6" />
       <Tag id="2589" value="1" />
     </Card>
-    <Card dbfId="120805" cardId="TIME_713" scope="Standard" set="TIME_TRAVEL" proofKey="TimeAdmralHooktailProof.Run" registrationKind="standard-module" type="MINION" cost="5" attack="4" health="6" rarity="LEGENDARY" spellSchool="NONE">
+    <Card dbfId="120805" cardId="TIME_713" scope="Standard" set="TIME_TRAVEL" proofKey="TimeAdmralHooktailProof.Run" registrationKind="standard-module" type="MINION" cost="6" attack="4" health="6" rarity="LEGENDARY" spellSchool="NONE">
       <Class name="ROGUE" />
       <Race name="DRAGON" />
       <Race name="PIRATE" />
       <Tag id="45" value="6" />
       <Tag id="47" value="4" />
-      <Tag id="48" value="5" />
+      <Tag id="48" value="6" />
       <Tag id="114" value="1" />
       <Tag id="199" value="7" />
       <Tag id="200" value="23" />
@@ -13747,10 +13752,10 @@
       <Dependency cardId="CATA_725t" />
       <Dependency cardId="CATA_780t" />
     </Card>
-    <Card dbfId="123056" cardId="CATA_581" scope="Standard" set="CATACLYSM" proofKey="DecimationProof.Run" registrationKind="standard-module" type="SPELL" cost="6" attack="0" health="0" rarity="EPIC" spellSchool="FIRE">
+    <Card dbfId="123056" cardId="CATA_581" scope="Standard" set="CATACLYSM" proofKey="DecimationProof.Run" registrationKind="standard-module" type="SPELL" cost="5" attack="0" health="0" rarity="EPIC" spellSchool="FIRE">
       <Class name="WARRIOR" />
       <Tag id="2" value="1" />
-      <Tag id="48" value="6" />
+      <Tag id="48" value="5" />
       <Tag id="199" value="10" />
       <Tag id="202" value="5" />
       <Tag id="203" value="4" />
@@ -15744,9 +15749,9 @@
       <Tag id="4533" value="1" />
       <Dependency cardId="HERO_11bpt" />
     </Card>
-    <Card dbfId="126253" cardId="JAIL_321" scope="Standard" set="ESCAPEFROM_VIOLET_HOLD" proofKey="TricksyImproviserProof.Run" registrationKind="standard-module" type="MINION" cost="5" attack="4" health="4" rarity="EPIC" spellSchool="NONE">
+    <Card dbfId="126253" cardId="JAIL_321" scope="Standard" set="ESCAPEFROM_VIOLET_HOLD" proofKey="TricksyImproviserProof.Run" registrationKind="standard-module" type="MINION" cost="5" attack="4" health="3" rarity="EPIC" spellSchool="NONE">
       <Class name="MAGE" />
-      <Tag id="45" value="4" />
+      <Tag id="45" value="3" />
       <Tag id="47" value="4" />
       <Tag id="48" value="5" />
       <Tag id="199" value="4" />
@@ -15803,11 +15808,11 @@
       <Tag id="2198" value="1" />
       <Dependency cardId="JAIL_443t" />
     </Card>
-    <Card dbfId="126260" cardId="JAIL_444" scope="Standard" set="ESCAPEFROM_VIOLET_HOLD" proofKey="B14K4Proof.Run" registrationKind="standard-module" type="MINION" cost="5" attack="5" health="3" rarity="RARE" spellSchool="NONE">
+    <Card dbfId="126260" cardId="JAIL_444" scope="Standard" set="ESCAPEFROM_VIOLET_HOLD" proofKey="B14K4Proof.Run" registrationKind="standard-module" type="MINION" cost="6" attack="6" health="3" rarity="RARE" spellSchool="NONE">
       <Class name="DEATHKNIGHT" />
       <Tag id="45" value="3" />
-      <Tag id="47" value="5" />
-      <Tag id="48" value="5" />
+      <Tag id="47" value="6" />
+      <Tag id="48" value="6" />
       <Tag id="199" value="1" />
       <Tag id="202" value="4" />
       <Tag id="203" value="3" />
@@ -17630,11 +17635,11 @@
       <Tag id="362" value="1" />
       <Tag id="685" value="1" />
     </Card>
-    <Card dbfId="128132" cardId="BE_036" scope="Standard" set="BE" proofKey="MOTHERProof.Run" registrationKind="standard-module" type="MINION" cost="9" attack="9" health="7" rarity="LEGENDARY" spellSchool="NONE">
+    <Card dbfId="128132" cardId="BE_036" scope="Standard" set="BE" proofKey="MOTHERProof.Run" registrationKind="standard-module" type="MINION" cost="10" attack="9" health="7" rarity="LEGENDARY" spellSchool="NONE">
       <Class name="NEUTRAL" />
       <Tag id="45" value="7" />
       <Tag id="47" value="9" />
-      <Tag id="48" value="9" />
+      <Tag id="48" value="10" />
       <Tag id="114" value="1" />
       <Tag id="199" value="12" />
       <Tag id="202" value="4" />
@@ -18289,11 +18294,11 @@
       <Tag id="1584" value="1" />
       <Dependency cardId="BE_850" />
     </Card>
-    <Card dbfId="129820" cardId="BE_552" scope="Standard" set="BE" proofKey="FlamespitterProof.Run" registrationKind="standard-module" type="WEAPON" cost="3" attack="2" health="2" rarity="COMMON" spellSchool="NONE">
+    <Card dbfId="129820" cardId="BE_552" scope="Standard" set="BE" proofKey="FlamespitterProof.Run" registrationKind="standard-module" type="WEAPON" cost="3" attack="3" health="2" rarity="COMMON" spellSchool="NONE">
       <Class name="HUNTER" />
       <Tag id="32" value="1" />
       <Tag id="45" value="2" />
-      <Tag id="47" value="2" />
+      <Tag id="47" value="3" />
       <Tag id="48" value="3" />
       <Tag id="199" value="3" />
       <Tag id="202" value="7" />
@@ -18308,9 +18313,9 @@
       <Dependency cardId="BE_553e" />
       <Dependency cardId="BE_553t" />
     </Card>
-    <Card dbfId="129821" cardId="BE_553" scope="Standard" set="BE" proofKey="B15AssembleProof.Run" registrationKind="standard-module" type="SPELL" cost="2" attack="0" health="0" rarity="RARE" spellSchool="NONE">
+    <Card dbfId="129821" cardId="BE_553" scope="Standard" set="BE" proofKey="B15AssembleProof.Run" registrationKind="standard-module" type="SPELL" cost="1" attack="0" health="0" rarity="RARE" spellSchool="NONE">
       <Class name="HUNTER" />
-      <Tag id="48" value="2" />
+      <Tag id="48" value="1" />
       <Tag id="199" value="3" />
       <Tag id="202" value="5" />
       <Tag id="203" value="3" />
@@ -18549,12 +18554,12 @@
       <Tag id="1452" value="76317" />
       <Dependency cardId="CORE_NEW1_021" />
     </Card>
-    <Card dbfId="129935" cardId="BE_557" scope="Standard" set="BE" proofKey="SeteshProof.Run" registrationKind="standard-module" type="MINION" cost="7" attack="7" health="7" rarity="LEGENDARY" spellSchool="NONE">
+    <Card dbfId="129935" cardId="BE_557" scope="Standard" set="BE" proofKey="SeteshProof.Run" registrationKind="standard-module" type="MINION" cost="6" attack="6" health="6" rarity="LEGENDARY" spellSchool="NONE">
       <Class name="WARRIOR" />
       <Tag id="2" value="2" />
-      <Tag id="45" value="7" />
-      <Tag id="47" value="7" />
-      <Tag id="48" value="7" />
+      <Tag id="45" value="6" />
+      <Tag id="47" value="6" />
+      <Tag id="48" value="6" />
       <Tag id="114" value="1" />
       <Tag id="199" value="10" />
       <Tag id="202" value="4" />
@@ -18847,12 +18852,12 @@
       <Dependency cardId="BE_565e" />
       <Dependency cardId="BE_565e2" />
     </Card>
-    <Card dbfId="130118" cardId="BE_722" scope="Standard" set="BE" proofKey="Unpinned_AqirSwarmerProof.Run" registrationKind="standard-module" type="MINION" cost="3" attack="4" health="2" rarity="COMMON" spellSchool="NONE">
+    <Card dbfId="130118" cardId="BE_722" scope="Standard" set="BE" proofKey="Unpinned_AqirSwarmerProof.Run" registrationKind="standard-module" type="MINION" cost="4" attack="5" health="4" rarity="COMMON" spellSchool="NONE">
       <Class name="ROGUE" />
       <Race name="BEAST" />
-      <Tag id="45" value="2" />
-      <Tag id="47" value="4" />
-      <Tag id="48" value="3" />
+      <Tag id="45" value="4" />
+      <Tag id="47" value="5" />
+      <Tag id="48" value="4" />
       <Tag id="199" value="7" />
       <Tag id="200" value="20" />
       <Tag id="202" value="4" />
@@ -18962,9 +18967,9 @@
       <Tag id="1635" value="3" />
       <Tag id="2197" value="1" />
     </Card>
-    <Card dbfId="130315" cardId="BE_285" scope="Standard" set="BE" proofKey="GraftedKnightProof.Run" registrationKind="standard-module" type="MINION" cost="2" attack="3" health="3" rarity="COMMON" spellSchool="NONE">
+    <Card dbfId="130315" cardId="BE_285" scope="Standard" set="BE" proofKey="GraftedKnightProof.Run" registrationKind="standard-module" type="MINION" cost="2" attack="3" health="4" rarity="COMMON" spellSchool="NONE">
       <Class name="DEATHKNIGHT" />
-      <Tag id="45" value="3" />
+      <Tag id="45" value="4" />
       <Tag id="47" value="3" />
       <Tag id="48" value="2" />
       <Tag id="199" value="1" />
@@ -19879,12 +19884,12 @@
       <Tag id="217" value="1" />
       <Tag id="321" value="1" />
     </Card>
-    <Card dbfId="131851" cardId="BE_784" scope="Standard" set="BE" proofKey="B16OldGodCardsProof.Run" registrationKind="standard-module" type="MINION" cost="10" attack="10" health="10" rarity="LEGENDARY" spellSchool="NONE">
+    <Card dbfId="131851" cardId="BE_784" scope="Standard" set="BE" proofKey="B16OldGodCardsProof.Run" registrationKind="standard-module" type="MINION" cost="9" attack="10" health="10" rarity="LEGENDARY" spellSchool="NONE">
       <Class name="NEUTRAL" />
       <Tag id="2" value="30" />
       <Tag id="45" value="10" />
       <Tag id="47" value="10" />
-      <Tag id="48" value="10" />
+      <Tag id="48" value="9" />
       <Tag id="114" value="1" />
       <Tag id="199" value="12" />
       <Tag id="202" value="4" />
@@ -19966,6 +19971,7 @@
       <Tag id="2589" value="1" />
       <Tag id="4754" value="1" />
       <Tag id="4786" value="1" />
+      <Tag id="4911" value="1" />
       <Dependency cardId="BE_013t2e2" />
       <Dependency cardId="BE_013t6" />
     </Card>
@@ -19988,7 +19994,7 @@
     </Card>
     <Card dbfId="132348" cardId="BE_012" scope="Standard" set="BE" proofKey="DarkDeaconProof.Run" registrationKind="standard-module" type="MINION" cost="3" attack="3" health="2" rarity="EPIC" spellSchool="NONE">
       <Class name="PRIEST" />
-      <Tag id="2" value="2" />
+      <Tag id="2" value="1" />
       <Tag id="45" value="2" />
       <Tag id="47" value="3" />
       <Tag id="48" value="3" />
@@ -20036,11 +20042,11 @@
       <Tag id="4578" value="1" />
       <Dependency cardId="BE_008e" />
     </Card>
-    <Card dbfId="132547" cardId="BE_009" scope="Standard" set="BE" proofKey="B18TYoggCardsProof.Run" registrationKind="standard-module" type="MINION" cost="9" attack="7" health="5" rarity="LEGENDARY" spellSchool="NONE">
+    <Card dbfId="132547" cardId="BE_009" scope="Standard" set="BE" proofKey="B18TYoggCardsProof.Run" registrationKind="standard-module" type="MINION" cost="10" attack="7" health="5" rarity="LEGENDARY" spellSchool="NONE">
       <Class name="NEUTRAL" />
       <Tag id="45" value="5" />
       <Tag id="47" value="7" />
-      <Tag id="48" value="9" />
+      <Tag id="48" value="10" />
       <Tag id="114" value="1" />
       <Tag id="199" value="12" />
       <Tag id="202" value="4" />
@@ -20089,6 +20095,78 @@
       <Tag id="321" value="1" />
       <Tag id="349" value="1" />
       <Tag id="1635" value="6" />
+    </Card>
+    <Card dbfId="129818" cardId="BE_EVENT_103" scope="Standard" set="EVENT" proofKey="TreasureFiendProof.Run" registrationKind="standard-module" type="MINION" cost="2" attack="2" health="2" rarity="EPIC" spellSchool="NONE">
+      <Class name="WARLOCK" />
+      <Race name="DEMON" />
+      <Tag id="45" value="2" />
+      <Tag id="47" value="2" />
+      <Tag id="48" value="2" />
+      <Tag id="199" value="9" />
+      <Tag id="200" value="15" />
+      <Tag id="202" value="4" />
+      <Tag id="203" value="4" />
+      <Tag id="218" value="1" />
+      <Tag id="321" value="1" />
+      <Tag id="2589" value="1" />
+      <Dependency cardId="BE_EVENT_103e" />
+    </Card>
+    <Card dbfId="132666" cardId="BE_EVENT_104" scope="Standard" set="EVENT" proofKey="TheFirstCorruptedProof.Run" registrationKind="standard-module" type="MINION" cost="3" attack="2" health="4" rarity="EPIC" spellSchool="NONE">
+      <Class name="PALADIN" />
+      <Tag id="45" value="4" />
+      <Tag id="47" value="2" />
+      <Tag id="48" value="3" />
+      <Tag id="199" value="5" />
+      <Tag id="202" value="4" />
+      <Tag id="203" value="4" />
+      <Tag id="218" value="1" />
+      <Tag id="321" value="1" />
+    </Card>
+    <Card dbfId="132665" cardId="BE_EVENT_105" scope="Standard" set="EVENT" proofKey="FallenHorusathProof.Run" registrationKind="standard-module" type="MINION" cost="6" attack="6" health="6" rarity="EPIC" spellSchool="NONE">
+      <Class name="MAGE" />
+      <Tag id="45" value="6" />
+      <Tag id="47" value="6" />
+      <Tag id="48" value="6" />
+      <Tag id="199" value="4" />
+      <Tag id="202" value="4" />
+      <Tag id="203" value="4" />
+      <Tag id="218" value="1" />
+      <Tag id="321" value="1" />
+    </Card>
+    <Card dbfId="132663" cardId="BE_EVENT_106" scope="Standard" set="EVENT" proofKey="ArcaneSealProof.Run" registrationKind="standard-module" type="SPELL" cost="5" attack="0" health="0" rarity="EPIC" spellSchool="ARCANE">
+      <Class name="DRUID" />
+      <Tag id="48" value="5" />
+      <Tag id="199" value="2" />
+      <Tag id="201" value="3" />
+      <Tag id="202" value="5" />
+      <Tag id="203" value="4" />
+      <Tag id="321" value="1" />
+      <Tag id="676" value="1" />
+      <Tag id="1544" value="1" />
+      <Tag id="1635" value="1" />
+      <Tag id="4911" value="1" />
+    </Card>
+    <Card dbfId="132533" cardId="BE_EVENT_107" scope="Standard" set="EVENT" proofKey="RemnantOfTheEmpireProof.Run" registrationKind="standard-module" type="MINION" cost="3" attack="3" health="3" rarity="EPIC" spellSchool="NONE">
+      <Class name="WARRIOR" />
+      <Tag id="45" value="3" />
+      <Tag id="47" value="3" />
+      <Tag id="48" value="3" />
+      <Tag id="199" value="10" />
+      <Tag id="202" value="4" />
+      <Tag id="203" value="4" />
+      <Tag id="218" value="1" />
+      <Tag id="321" value="1" />
+      <Tag id="4911" value="1" />
+    </Card>
+    <Card dbfId="132536" cardId="BE_EVENT_108" scope="Standard" set="EVENT" proofKey="WhispersOfTheOldGodsProof.Run" registrationKind="standard-module" type="SPELL" cost="4" attack="0" health="0" rarity="EPIC" spellSchool="SHADOW">
+      <Class name="ROGUE" />
+      <Tag id="48" value="4" />
+      <Tag id="199" value="7" />
+      <Tag id="202" value="5" />
+      <Tag id="203" value="4" />
+      <Tag id="321" value="1" />
+      <Tag id="1635" value="6" />
+      <Dependency cardId="BE_EVENT_108e" />
     </Card>
     <Card dbfId="133415" cardId="BE_861" scope="Standard" set="BE" proofKey="CrystallineGolemProof.Run" registrationKind="standard-module" type="MINION" cost="4" attack="2" health="5" rarity="COMMON" spellSchool="NONE">
       <Class name="NEUTRAL" />
@@ -21106,6 +21184,18 @@
     </Card>
     <Card cardId="BE_EVENT_101e" dbfId="132672">
       <Dependency cardId="BE_EVENT_101" />
+    </Card>
+    <Card cardId="BE_EVENT_103" dbfId="129818">
+      <Dependency cardId="BE_EVENT_103e" />
+    </Card>
+    <Card cardId="BE_EVENT_103e" dbfId="130664">
+      <Dependency cardId="BE_EVENT_103" />
+    </Card>
+    <Card cardId="BE_EVENT_108" dbfId="132536">
+      <Dependency cardId="BE_EVENT_108e" />
+    </Card>
+    <Card cardId="BE_EVENT_108e" dbfId="134972">
+      <Dependency cardId="BE_EVENT_108" />
     </Card>
     <Card cardId="BOT_102t" dbfId="48557" />
     <Card cardId="BOT_257e" dbfId="48197" />
