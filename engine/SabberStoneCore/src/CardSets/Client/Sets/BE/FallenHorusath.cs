@@ -14,7 +14,7 @@ namespace SabberStoneCore.CardSets.Client.Sets
 
         private static bool Ready(IPlayable source) =>
             source.Game.HistoryFacts.Query.Plays().Any(f =>
-                f.ControllerId == source.Controller.Id && f.Definition.ReadDefinition()[OldGodRules.OldGodTag] > 0);
+                f.ControllerId == source.Controller.Id && f.DefinitionKnown && f.Definition.ReadDefinition()[OldGodRules.OldGodTag] > 0);
 
         [StandardCard("BE_EVENT_105", DbfId)]
         internal static void Configure(Card card)
