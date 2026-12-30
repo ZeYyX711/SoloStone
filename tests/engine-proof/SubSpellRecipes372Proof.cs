@@ -310,9 +310,16 @@ internal static class SubSpellRecipes372Proof
         const string shadowBlast = "ReuseFX_Shadow_Missile_Blast_Small_Super_Simultaneous:e39b07044149c034d9b1d70182afe5b0";
         const string shadowBeam = "ReuseFX_Shadow_Missile_Beam_Small_Super_WithIdle:bb238d677697d26428f69dcf9697992a";
         const string draw = "ReuseFX_Generic_DrawAndHold_Purple_FriendlySide_Super:9d1d535697b02bd42ad1bcb52d8e3faf";
-        const string arcaneBuff = "ReuseFX_Arcane_BuffImpact_Shimmer_Super:a2e960b830e9d674a8ef16a644c6927f";
         const string spiritSummon = "ReuseFX_Shadow_OverrideSpawn_Spirit_Super:1f449f45670cf08458b162abb67ca423";
         const string shadowCreate = "ReuseFX_Shadow_SpawnToHand_Super:a9d757d1dd2445340b973453f552679a";
+        const string wrathOfCthun = "BEFX_WrathofCthun_Missile_FX:f2eed388054fe004381907ee015214a5";
+        const string tentaclesOfCthun = "BEFX_TentaclesofCthun_BuffImpact_Super:a1b79829659635845885ed897bfa975b";
+        const string glareOfCthun = "BEFX_GlareofCthun_Missile_Super:dcd2dbe76460640428440d12a6c71dc9";
+        const string domainOfNzoth = "BEFX_DomainofNzoth_Missile_Super:bf767ce8fd847514382939257c77803f";
+        const string masteryOfNzoth = "BEFX_MasteryofNzoth_BuffImpact_Super:3bc9f6ac4bd322041bd4fd3f03ba7551";
+        const string blessingOfYShaarj = "BEFX_BlessingofYShaarj_BuffImpact_Super:3a249be53ef98174486196a899d49cd3";
+        const string giftOfYShaarjSpawn = "BEFX_GiftofYShaarj_OverrideSpawn_Super:bdd1937e0440f5544ac81369c26b50ae";
+        const string giftOfYShaarjHand = "BEFX_GiftofYShaarj_SpawntoHand:2318643f52501f342a770066550b24e8";
 
         static void PickCard(Game g, string cardId)
         {
@@ -341,14 +348,14 @@ internal static class SubSpellRecipes372Proof
         var cthun = Summon(g.Player1, "BE_013");
         Verify(OldGodRules.Activate(g.Player1, cthun), "BE_013 activate BE_013t1");
         PickCard(g, "BE_013t1");
-        Cue(g, "BE_013t1", shadowBlast);
+        Cue(g, "BE_013t1", wrathOfCthun);
 
         g = New("BE_013");
         Summon(g.Player1, "CS2_182");
         cthun = Summon(g.Player1, "BE_013");
         Verify(OldGodRules.Activate(g.Player1, cthun), "BE_013 activate BE_013t2");
         PickCard(g, "BE_013t2");
-        Cue(g, "BE_013t2", arcaneBuff);
+        Cue(g, "BE_013t2", tentaclesOfCthun);
 
         g = New("BE_013");
         cthun = Summon(g.Player1, "BE_013");
@@ -362,7 +369,7 @@ internal static class SubSpellRecipes372Proof
         Verify(OldGodRules.Activate(g.Player1, cthun), "BE_013 activate BE_013t6");
         PickCard(g, "BE_013t6");
         PlayerDecisionProof.Answer(g, foe.Id);
-        Cue(g, "BE_013t6", shadowBeam);
+        Cue(g, "BE_013t6", glareOfCthun);
 
         // C'Thun external via BE_726 (BE_013t3 Damage)
         g = New("BE_726");
@@ -373,13 +380,21 @@ internal static class SubSpellRecipes372Proof
         PlayerDecisionProof.Answer(g, foe.Id);
         Cue(g, "BE_013t3", shadowBeam);
 
-        // N'Zoth (BE_017t3 Summon, BE_017t5 Summon)
+        // N'Zoth (BE_017t3 Summon, BE_017t4 Ability, BE_017t5 Summon, BE_017t6 Ability)
         g = New("BE_017");
         var nzoth = Summon(g.Player1, "BE_017");
         Verify(OldGodRules.Activate(g.Player1, nzoth), "BE_017 activate BE_017t3");
         PickCard(g, "BE_017t3");
         PlayerDecisionProof.Answer(g, g.Player1.Choice!.Choices[0]);
         Cue(g, "BE_017t3", spiritSummon);
+
+        g = New("BE_017");
+        var ally = Summon(g.Player1, "EX1_556");
+        nzoth = Summon(g.Player1, "BE_017");
+        Verify(OldGodRules.Activate(g.Player1, nzoth), "BE_017 activate BE_017t4");
+        PickCard(g, "BE_017t4");
+        PlayerDecisionProof.Answer(g, ally.Id);
+        Cue(g, "BE_017t4", masteryOfNzoth);
 
         g = New("BE_017");
         var dr = Summon(g.Player1, "EX1_556");
@@ -390,20 +405,28 @@ internal static class SubSpellRecipes372Proof
         PickCard(g, "BE_017t5");
         Cue(g, "BE_017t5", spiritSummon);
 
+        g = New("BE_017");
+        ally = Summon(g.Player1, "CS2_182");
+        nzoth = Summon(g.Player1, "BE_017");
+        Verify(OldGodRules.Activate(g.Player1, nzoth), "BE_017 activate BE_017t6");
+        PickCard(g, "BE_017t6");
+        PlayerDecisionProof.Answer(g, ally.Id);
+        Cue(g, "BE_017t6", domainOfNzoth);
+
         // Y'Shaarj (BE_784t2 Summon + Create, BE_784t3 BoardBuff)
         g = New("BE_784");
         var yshaarj = Summon(g.Player1, "BE_784");
         Verify(OldGodRules.Activate(g.Player1, yshaarj), "BE_784 activate BE_784t2");
         PickCard(g, "BE_784t2");
-        Cue(g, "BE_784t2", spiritSummon);
-        Cue(g, "BE_784t2", shadowCreate);
+        Cue(g, "BE_784t2", giftOfYShaarjSpawn);
+        Cue(g, "BE_784t2", giftOfYShaarjHand);
 
         g = New("BE_784");
         Summon(g.Player1, "CS2_182");
         yshaarj = Summon(g.Player1, "BE_784");
         Verify(OldGodRules.Activate(g.Player1, yshaarj), "BE_784 activate BE_784t3");
         PickCard(g, "BE_784t3");
-        Cue(g, "BE_784t3", arcaneBuff);
+        Cue(g, "BE_784t3", blessingOfYShaarj);
 
         // Assemble cards (all 12 hand-creating recipes + BE_087 summon)
         foreach (string id in new[] { "BE_044", "BE_045", "BE_087", "BE_114", "BE_229", "BE_257", "BE_262", "BE_553", "BE_571", "BE_702", "BE_740", "BE_851" })

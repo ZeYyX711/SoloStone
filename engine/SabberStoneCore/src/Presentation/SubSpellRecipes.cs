@@ -5,7 +5,7 @@ using SabberStoneCore.Kettle;
 
 namespace SabberStoneCore.Presentation
 {
-    internal enum VisualPhase { Damage, DamageGroup, Heal, BoardBuff, Draw, Create, Summon, Armor, Transform, Destroy, Silence, EquipWeapon, Mana }
+    internal enum VisualPhase { Damage, DamageGroup, Heal, BoardBuff, Draw, Create, Summon, Armor, Transform, Destroy, Silence, EquipWeapon, Mana, Ability }
     // Dying: the Deathrattle's own minion while its card is still on the board (in play, or in the graveyard because of this death),
     // else the owner's public hero. The default of every Deathrattle recipe: retail sources the cue at the dying minion.
     // None: the cue starts at the world (SubSpellStart Source 0), as retail sends it for board-wide summon cues.
@@ -89,6 +89,7 @@ namespace SabberStoneCore.Presentation
                 case "Silence": return VisualPhase.Silence;
                 case "EquipWeapon": return VisualPhase.EquipWeapon;
                 case "Mana": return VisualPhase.Mana;
+                case "Ability": return VisualPhase.Ability;
                 default:
                     throw TableFormat.Error("SubSpellRecipes.tsv", line, $"unknown phase '{value}'");
             }
