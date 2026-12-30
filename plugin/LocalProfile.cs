@@ -2690,6 +2690,9 @@ public sealed partial class LocalProfile : IDisposable
 
     private LocalProfileData Snapshot()
     {
+#if SOLOSTONE_PERF
+        ProfileChoiceTiming.MarkSnapshot();
+#endif
         var source = data;
         return new LocalProfileData {
         SourceLedger = source,
@@ -2844,6 +2847,9 @@ public sealed partial class LocalProfile : IDisposable
 
     private void Commit(LocalProfileData next, string backupReason = null, bool allowDuringDispose = false)
     {
+#if SOLOSTONE_PERF
+        ProfileChoiceTiming.MarkCommit();
+#endif
         BeforeCommitReserveHook?.Invoke();
         var reservation = ReserveCommit(allowDuringDispose, next.SourceLedger);
         try
@@ -2880,6 +2886,9 @@ public sealed partial class LocalProfile : IDisposable
         if (formatDefaulted || coreChanged || reprints.Count > 0 || rewardsChanged || masteryChanged || repaired.Count > 0 || seenChanged || ladderChanged)
             ValidateV14(next, profileOptions.AllCosmetics, profileOptions.LegendRating, profileOptions.AllDecks,
                 skipPendingPackReplay: !rewardsChanged && !masteryChanged);
+#if SOLOSTONE_PERF
+        ProfileChoiceTiming.MarkPersist();
+#endif
         string temporary = path + ".tmp";
         bool preserveTemporary = false;
         byte[] bytes;
@@ -2911,6 +2920,9 @@ public sealed partial class LocalProfile : IDisposable
             {
                 if (existedBefore) CommitFaultHook?.Invoke("replace");
                 SaveFile.Publish(temporary, path);
+#if SOLOSTONE_PERF
+                ProfileChoiceTiming.MarkPublished();
+#endif
             }
             catch
             {
