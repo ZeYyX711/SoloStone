@@ -1,4 +1,4 @@
-﻿#region copyright
+#region copyright
 // SabberStone, Hearthstone Simulator in C# .NET Core
 // Copyright (C) 2017-2019 SabberStone Team, darkfriend77 & rnilva
 //
@@ -647,6 +647,9 @@ namespace SabberStoneCore.Kettle
                 if (source is Weapon weapon && weapon.Controller.Hero.Weapon == weapon && weapon.Controller.Hero.Id == block.Source) return null;
                 if (source.Game.IdEntityDic.TryGetValue(block.Source, out var owner) && owner is Enchantment effect
                     && (effect.Target?.Id == source.Id || effect.Creator?.Id == source.Id)) return null;
+                if (block.BlockType == BlockType.POWER && source.Game.IdEntityDic.TryGetValue(block.Source, out var ability)
+                    && (Array.IndexOf(Actions.OldGodRules.Catalog(source.Card.Id), ability.Card.Id) >= 0
+                        || source.Card.Id == "BE_726" && Actions.CthunRules.IsAbility(ability.Card.Id))) return null;
             }
             // Attribute the hit without replaying the contributor card's trigger effect.
             bool selected = _blocks.Count > 0 && _blocks.Peek().SelectedTargets.Contains(victim.Id);
@@ -1024,11 +1027,21 @@ namespace SabberStoneCore.Kettle
                 || source.Card.Id == "JAIL_881t" || source.Card.Id == "JAIL_443t" || source.Card.Id == "TIME_025t" || source.Card.Id == "JAIL_319";
             if (source.Id != CurrentBlock.Source)
             {
-                if (phase != VisualPhase.Damage || source.Card.Id != "EDR_482" || target?.Id != source.Controller.Hero.Id
-                    || !game.IdEntityDic.TryGetValue(CurrentBlock.Source, out var blockSource) || !(blockSource is Enchantment timer)
-                    || timer.Card.Id != "EDR_482e" || timer.Creator?.Id != source.Id || timer.Target?.Id != source.Controller.Id)
-                    return null;
-                identity = timer; requirePublicOrigin = true;
+                if (CurrentBlock.BlockType == BlockType.POWER
+                    && game.IdEntityDic.TryGetValue(CurrentBlock.Source, out var powerSource)
+                    && (Array.IndexOf(Actions.OldGodRules.Catalog(source.Card.Id), powerSource.Card.Id) >= 0
+                        || source.Card.Id == "BE_726" && Actions.CthunRules.IsAbility(powerSource.Card.Id)))
+                {
+                    identity = powerSource;
+                }
+                else
+                {
+                    if (phase != VisualPhase.Damage || source.Card.Id != "EDR_482" || target?.Id != source.Controller.Hero.Id
+                        || !game.IdEntityDic.TryGetValue(CurrentBlock.Source, out var blockSource) || !(blockSource is Enchantment timer)
+                        || timer.Card.Id != "EDR_482e" || timer.Creator?.Id != source.Id || timer.Target?.Id != source.Controller.Id)
+                        return null;
+                    identity = timer; requirePublicOrigin = true;
+                }
             }
             // A granted Deathrattle (Past Gnomeregan's, Amphibian's Spirit's) resolves as the dying minion's own TRIGGER block
             // (no effect card id), so the enchantment, not the minion, names the recipe when it has one.
