@@ -143,6 +143,9 @@ internal static class HeistTreasureTestsB
             {
                 game.Player1.UsedMana = 0;
                 H.Play(game, Moonfire, game.Player2.Hero);
+                // A transformed Legendary such as TIME_013 can open a Discover choice after Moonfire.
+                while (game.Player1.Choice != null)
+                    H.Check(game.Process(SabberStoneCore.Tasks.PlayerTasks.ChooseTask.Pick(game.Player1, game.Player1.Choice.Choices[0])), "resolve pending choice");
                 H.Play(game, Wisp);
             }
             int damage = 30 - game.Player2.Hero.Health + (30 - game.Player1.Hero.Health);

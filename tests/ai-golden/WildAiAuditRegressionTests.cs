@@ -561,7 +561,8 @@ public static class WildAiAuditRegressionTests
         double c1 = eval1.PublicIncomingDamage(Facts(gCapped));
         double c2 = eval2.PublicIncomingDamage(Facts(gCapped));
         double u2 = eval2.PublicIncomingDamage(Facts(gUncapped));
-        Check(u1 == 10 && c1 == 3 && c2 == 3 && u2 == 10,
+        bool Near(double a, double b) => Math.Abs(a - b) < 1e-9;
+        Check(Near(u1, 10) && Near(c1, 3) && Near(c2, 3) && Near(u2, 10),
             $"Solid Alibi caps PublicIncomingDamage (10 -> 3) and separates cache: u1={u1:F2} c1={c1:F2} u2={u2:F2} c2={c2:F2}");
     }
 
