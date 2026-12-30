@@ -448,6 +448,12 @@ internal static class NativeUIProjection
         return !string.IsNullOrEmpty(text);
     }
     internal static bool SupportsPreview(string id) => id != null && PreviewCards.ContainsKey(id);
+    internal static bool SupportsDefinitionTag(int nativeTag)
+    {
+        var tag = (SabberStoneCore.Enums.GameTag)nativeTag;
+        return DefinitionTags.Contains(tag) || tag == SabberStoneCore.Enums.GameTag.ARMOR || IsQuestTag(tag);
+    }
+    internal static bool SupportsReferencedTag(int nativeTag) => FlattenedDbfTags.Contains((SabberStoneCore.Enums.GameTag)nativeTag);
     internal static bool TryGetDefinitionTag(bool definitionContext, bool definitionsLoaded,
         bool canonicalDefinition, string id, int nativeTag, out int value)
     {
@@ -487,18 +493,26 @@ internal static class NativeUIProjection
     {
         value = 0;
         var tag = (SabberStoneCore.Enums.GameTag)nativeTag;
-        if (!context || !FlattenedDbfTags.Contains(tag) || id == null || !PreviewCards.TryGetValue(id, out var card)) return false;
+        if (!context || !SupportsReferencedTag(nativeTag) || id == null || !PreviewCards.TryGetValue(id, out var card)) return false;
         card.RefTags.TryGetValue(tag, out value);
         return true;
+    }
+    private static bool IsQuestTag(SabberStoneCore.Enums.GameTag tag)
+    {
+#if ENGINE_SOURCE
+        return tag == SabberStoneCore.Enums.GameTag.QUEST
+            || tag == SabberStoneCore.Enums.GameTag.QUEST_PROGRESS_TOTAL
+            || tag == SabberStoneCore.Enums.GameTag.QUEST_REWARD_DATABASE_ID
+            || tag == SabberStoneCore.Enums.GameTag.REPEATABLE;
+#else
+        return false;
+#endif
     }
     private static bool IsModernQuestDefinitionTag(SabberStoneCore.Model.Card card, SabberStoneCore.Enums.GameTag tag)
     {
 #if ENGINE_SOURCE
-        if (!SabberStoneCore.Model.QuestDefinition.TryGet(card.AssetId, out var quest)) return false;
-        return tag == SabberStoneCore.Enums.GameTag.QUEST
-            || tag == SabberStoneCore.Enums.GameTag.QUEST_PROGRESS_TOTAL
-            || tag == SabberStoneCore.Enums.GameTag.QUEST_REWARD_DATABASE_ID
-            || (tag == SabberStoneCore.Enums.GameTag.REPEATABLE && quest.Repeatable);
+        return IsQuestTag(tag) && SabberStoneCore.Model.QuestDefinition.TryGet(card.AssetId, out var quest)
+            && (tag != SabberStoneCore.Enums.GameTag.REPEATABLE || quest.Repeatable);
 #else
         return false;
 #endif

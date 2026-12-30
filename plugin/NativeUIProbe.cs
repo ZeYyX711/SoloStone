@@ -110,7 +110,7 @@ internal static partial class NativeUIProbe
     {
         get
         {
-            return AchievementToastHostReady() && Profile.PendingRewardPresentation == null
+            return AchievementToastHostReady() && !Profile.HasPendingRewardPresentation
                 && NativeResultsUI.Receipt == null && !NativeResultsUI.BlocksEscape;
         }
     }
@@ -127,7 +127,7 @@ internal static partial class NativeUIProbe
     {
         if (!Application.isFocused || Time.timeScale <= 0f) return false;
         bool gameplay = matchToast && GameplayRewardContextReady;
-        if ((!RewardContextReady && !gameplay) || Profile == null || Profile.Pending != null || Profile.PackRevealPending
+        if ((!RewardContextReady && !gameplay) || Profile == null || Profile.HasPendingMatch || Profile.PackRevealPending
             || replayArmed || replayRunning || armedPack != null || revealDirector != null
             || NativeRewardUI.Active || NativeAchievements.Active || (!gameplay && ClientBridge.OwnsLocalPostMatch)
             || NativeCrafting.PresentationBusy || NativeShop.PresentationBusy || NativeWelcomeUI.ScrollActive)
@@ -739,8 +739,9 @@ internal static partial class NativeUIProbe
         => PreviewReferencedTagInt(__instance, (int)__0, ref __result);
     private static bool PreviewReferencedTagInt(EntityBase __instance, int __0, ref int __result)
     {
-        if (!PreviewDefinitionContext || !(__instance is EntityDef definition) || !IsCanonicalDefinition(definition)
-            || !NativeUIProjection.TryGetReferencedTag(true, definition.GetCardId(), __0, out int value)) return true;
+        if (!(__instance is EntityDef definition) || !NativeUIProjection.SupportsReferencedTag(__0)
+            || !PreviewDefinitionContext || !IsCanonicalDefinition(definition, out var id)
+            || !NativeUIProjection.TryGetReferencedTag(true, id, __0, out int value)) return true;
         __result = value; return false;
     }
     private static bool PreviewHasReferencedTag(EntityBase __instance, GAME_TAG __0, ref bool __result)
@@ -756,13 +757,15 @@ internal static partial class NativeUIProbe
         if (__instance is EntityDef proofDefinition && NativeUIProjection.UseOriginalProofDefinition(proofDefinition.GetCardId())) return true;
 #endif
         // Printed preview definitions only; live gameplay Entity tags always retain native behavior.
-        if (!PreviewDefinitionContext || !(__instance is EntityDef definition) || !IsCanonicalDefinition(definition)
-            || !NativeUIProjection.TryGetDefinitionTag(true, true, true, definition.GetCardId(), __0, out int value)) return true;
+        if (!(__instance is EntityDef definition) || !NativeUIProjection.SupportsDefinitionTag(__0)
+            || !PreviewDefinitionContext || !IsCanonicalDefinition(definition, out var id)
+            || !NativeUIProjection.TryGetDefinitionTag(true, true, true, id, __0, out int value)) return true;
         __result = value; return false;
     }
-    private static bool IsCanonicalDefinition(EntityDef definition)
+    private static bool IsCanonicalDefinition(EntityDef definition) => IsCanonicalDefinition(definition, out _);
+    private static bool IsCanonicalDefinition(EntityDef definition, out string id)
     {
-        string id = definition?.GetCardId();
+        id = definition?.GetCardId();
         if (!NativeUIProjection.SupportsPreview(id)) return false;
         var loader = DefLoader.Get();
         return loader != null && loader.HasLoadedEntityDefs()

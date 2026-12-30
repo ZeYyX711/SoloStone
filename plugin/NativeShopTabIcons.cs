@@ -26,6 +26,7 @@ internal static class NativeShopTabIcons
     private static readonly Dictionary<string, Material> materials = new Dictionary<string, Material>(StringComparer.Ordinal);
     private static readonly HashSet<string> missing = new HashSet<string>(StringComparer.Ordinal);
     private static Action<string> log;
+    private static string configured;
     private static bool failed, listing, listed;
 
     private sealed class CachedTab
@@ -58,13 +59,18 @@ internal static class NativeShopTabIcons
     internal static void Configure(string setting, Action<string> logger)
     {
         log = logger;
+        setting = (setting ?? "").Trim();
+        // Reuse completed embedded icons. Custom client assets and misses may change across scenes.
+        if (configured == setting && !failed && !listing && missing.Count == 0
+            && wanted.Values.All(asset => asset.StartsWith("res:", StringComparison.Ordinal))) return;
+        configured = setting;
         resolved.Clear(); missing.Clear(); failed = false;
-        cachedController = null; lateSyncShop = null; cachedTabs.Clear(); lastScanFrame = -30;
+        ResetCache();
         wanted = new Dictionary<string, string>(Defaults, StringComparer.Ordinal);
-        listing = string.Equals((setting ?? "").Trim(), "list", StringComparison.OrdinalIgnoreCase); listed = false;
+        listing = string.Equals(setting, "list", StringComparison.OrdinalIgnoreCase); listed = false;
         if (listing) return;
-        if (string.Equals((setting ?? "").Trim(), "none", StringComparison.OrdinalIgnoreCase)) { wanted.Clear(); return; }
-        foreach (var pair in (setting ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
+        if (string.Equals(setting, "none", StringComparison.OrdinalIgnoreCase)) { wanted.Clear(); return; }
+        foreach (var pair in setting.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries))
         {
             int split = pair.IndexOf('=');
             if (split <= 0) continue;
@@ -87,9 +93,10 @@ internal static class NativeShopTabIcons
                 if (shop.gameObject.GetComponent<LateSync>() == null) shop.gameObject.AddComponent<LateSync>();
             }
             var controller = shop is Shop s ? NativeShopViewport.GetTabController(s) : null;
+            IconBatch batch = null;
             bool needScan = controller != null && (!ReferenceEquals(controller, cachedController) || cachedTabs.Count == 0
                 || (cachedTabs.Count < NativeShopTabs.Ids.Length && Time.frameCount - lastScanFrame >= 30));
-            if (!needScan && cachedTabs.Count > 0)
+            if (controller != null && !needScan && cachedTabs.Count > 0)
             {
                 for (int i = 0; i < cachedTabs.Count; i++)
                 {
@@ -120,7 +127,7 @@ internal static class NativeShopTabIcons
                     foreach (var renderer in tab.GetComponentsInChildren<SpriteRenderer>(true))
                     {
                         if (Array.IndexOf(IconRenderers, renderer.gameObject.name) < 0 || renderer.sprite == null) continue;
-                        var sprite = Resolve(asset, renderer.sprite, renderer.gameObject.name);
+                        var sprite = Resolve(asset, renderer.sprite, renderer.gameObject.name, ref batch);
                         if (sprite != null && renderer.sprite != sprite) renderer.sprite = sprite;
                     }
                 }
@@ -136,10 +143,11 @@ internal static class NativeShopTabIcons
                 for (int j = 0; j < renderers.Length; j++)
                 {
                     var renderer = renderers[j];
-                    if (renderer == null || renderer.sprite == null) continue;
+                    if (renderer == null) continue;
                     var current = renderer.sprite;
+                    if (current == null) continue;
                     if (applied[j] != null && ReferenceEquals(current, applied[j])) continue;
-                    var sprite = Resolve(asset, current, renderer.gameObject.name);
+                    var sprite = Resolve(asset, current, renderer.gameObject.name, ref batch);
                     if (sprite != null)
                     {
                         applied[j] = sprite;
@@ -223,15 +231,48 @@ internal static class NativeShopTabIcons
         return loaded;
     }
 
-    // ShopMainTabs*_Featured has an unbroken 360-degree circular metallic rim (no protruding emblem tips), making it the
-    // cleanest frame template for BaseIcon, HighlightedIcon and SelectedIcon.
-    private static Sprite FrameSprite(string rendererName, Sprite fallback)
+    // Keep readbacks and scene references only for this Tick, and allocate nothing on resolved hits.
+    private sealed class IconBatch
     {
-        var sprites = Resources.FindObjectsOfTypeAll<Sprite>();
-        Sprite Find(string name) => sprites.FirstOrDefault(s => s != null && s.name == name);
-        if (rendererName == "HighlightedIcon") return Find("ShopMainTabsHighlighted_Featured") ?? fallback;
-        if (rendererName == "SelectedIcon") return Find("ShopMainTabsSelected_Featured") ?? Find("ShopMainTabsHighlighted_Featured") ?? fallback;
-        return Find("ShopMainTabs_Featured") ?? fallback;
+        private readonly Dictionary<string, (byte[] pixels, int size)> icons = new Dictionary<string, (byte[], int)>(StringComparer.Ordinal);
+        private readonly Dictionary<(Texture2D, Rect, int), byte[]> frames = new Dictionary<(Texture2D, Rect, int), byte[]>();
+        private Sprite normal, highlighted, selected;
+
+        internal IconBatch()
+        {
+            foreach (var sprite in Resources.FindObjectsOfTypeAll<Sprite>())
+            {
+                if (sprite == null) continue;
+                switch (sprite.name)
+                {
+                    case "ShopMainTabs_Featured": normal ??= sprite; break;
+                    case "ShopMainTabsHighlighted_Featured": highlighted ??= sprite; break;
+                    case "ShopMainTabsSelected_Featured": selected ??= sprite; break;
+                }
+                if (normal != null && highlighted != null && selected != null) break;
+            }
+        }
+
+        internal (byte[] pixels, int size) Icon(string name)
+        {
+            if (!icons.TryGetValue(name, out var icon))
+                icons[name] = icon = (LoadEmbeddedRgba(name, out int size), size);
+            return icon;
+        }
+
+        internal byte[] Frame(string renderer, Sprite fallback, int size)
+        {
+            var frame = (renderer == "SelectedIcon" ? selected ?? highlighted :
+                renderer == "HighlightedIcon" ? highlighted : normal) ?? fallback;
+            var texture = frame.texture;
+            if (texture == null || texture.width <= 0 || texture.height <= 0) return null;
+            var rect = frame.rect;
+            var key = (texture, rect, size);
+            if (!frames.TryGetValue(key, out var pixels))
+                frames[key] = pixels = BlitRgba(texture, new Vector2(rect.width / texture.width, rect.height / texture.height),
+                    new Vector2(rect.x / texture.width, rect.y / texture.height), size);
+            return pixels;
+        }
     }
 
     private static byte[] BlitRgba(Texture texture, Vector2 scale, Vector2 offset, int size)
@@ -287,7 +328,7 @@ internal static class NativeShopTabIcons
     }
 
     // Same on-screen size as the native icon it replaces.
-    private static Sprite Resolve(string asset, Sprite native, string rendererName)
+    private static Sprite Resolve(string asset, Sprite native, string rendererName, ref IconBatch batch)
     {
         string key = asset + "|" + rendererName + "@" + native.bounds.size.x.ToString("R");
         if (resolved.TryGetValue(key, out var cached) && cached != null) return cached;
@@ -297,14 +338,11 @@ internal static class NativeShopTabIcons
         {
             string[] parts = asset.Substring(4).Split('@');
             float fill = parts.Length == 2 && float.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float parsed) ? parsed : 0.84f;
-            var frame = FrameSprite(rendererName, native);
-            byte[] iconBytes = LoadEmbeddedRgba(parts[0], out int iconSize);
-            if (iconBytes != null && iconSize >= 16 && frame != null && frame.texture != null && frame.texture.width > 0 && frame.texture.height > 0 && native.bounds.size.x > 0)
+            batch ??= new IconBatch();
+            var (iconBytes, iconSize) = batch.Icon(parts[0]);
+            if (iconBytes != null && iconSize >= 16 && native.bounds.size.x > 0)
             {
-                var rect = frame.rect;
-                var frameScale = new Vector2(rect.width / frame.texture.width, rect.height / frame.texture.height);
-                var frameOffset = new Vector2(rect.x / frame.texture.width, rect.y / frame.texture.height);
-                var frameBytes = BlitRgba(frame.texture, frameScale, frameOffset, iconSize);
+                var frameBytes = batch.Frame(rendererName, native, iconSize);
                 var composed = NativeShopArtMath.ComposeMedallionIcon(frameBytes, iconBytes, iconSize, rendererName != "BaseIcon", fill);
                 if (composed != null)
                 {
@@ -320,14 +358,11 @@ internal static class NativeShopTabIcons
         {
             var material = LoadMaterial(asset.Substring(4));
             var iconTex = material == null ? null : material.mainTexture;
-            var frame = FrameSprite(rendererName, native);
-            if (iconTex != null && frame != null && frame.texture != null && frame.texture.width > 0 && frame.texture.height > 0 && native.bounds.size.x > 0)
+            if (iconTex != null && native.bounds.size.x > 0)
             {
                 const int size = 128;
-                var rect = frame.rect;
-                var frameScale = new Vector2(rect.width / frame.texture.width, rect.height / frame.texture.height);
-                var frameOffset = new Vector2(rect.x / frame.texture.width, rect.y / frame.texture.height);
-                var frameBytes = BlitRgba(frame.texture, frameScale, frameOffset, size);
+                batch ??= new IconBatch();
+                var frameBytes = batch.Frame(rendererName, native, size);
                 var iconBytes = BlitRgba(iconTex, material.mainTextureScale, material.mainTextureOffset, size);
                 var composed = NativeShopArtMath.ComposeMedallionIcon(frameBytes, iconBytes, size, rendererName != "BaseIcon");
                 if (composed != null)

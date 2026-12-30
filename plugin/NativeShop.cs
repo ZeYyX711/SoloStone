@@ -1207,7 +1207,7 @@ internal static class NativeShop
             string reason = !Enabled ? "disabled" : !ready ? "not ready" : button == null ? "button unavailable"
                 : !SceneMgr.IsInitialized() || SceneMgr.Get().GetMode() != SceneMgr.Mode.HUB ? "outside home"
                 : SceneMgr.Get().IsTransitionNowOrPending() || box.IsBusy() || box.GetState() == Box.State.LOADING ? "home busy"
-                : Profile == null || Profile.Pending != null || Profile.HasPendingRewardPresentation
+                : Profile == null || Profile.HasPendingMatch || Profile.HasPendingRewardPresentation
                     || LocalLadder.Screen == "Playing" || LocalLadder.Screen == "Starting" ? "match pending"
                 : FriendChallengeMgr.Get()?.HasChallenge() == true ? "challenge active"
                 : RailroadDisablesStore(box) ? "railroad disabled"
@@ -1437,7 +1437,7 @@ internal static class NativeShop
     // The native badge refreshes on its own events; a kit used or earned in this session updates it here at once.
     private static void TickKitBadges()
     {
-        if (!Enabled || !ready || Profile == null) return;
+        if (!Enabled || !ready || Profile == null || !SceneMgr.IsInitialized() || SceneMgr.Get().GetMode() != SceneMgr.Mode.HUB) return;
         bool want = KitBadge;
         if (shopButtonStatusGet == null) shopButtonStatusGet = Method("ShopButtonStatus", "Get"); // ShopButtonStatus is internal to the client
         object status = shopButtonStatusGet.Invoke(null, null);
@@ -2930,8 +2930,8 @@ internal static class NativeShop
             if (!Enabled || !ready) { Refuse("shop disabled or not ready"); return false; }
             if (__instance.IsBusy() || __instance.GetState() == Box.State.LOADING || !SceneMgr.IsInitialized()
                 || SceneMgr.Get().GetMode() != SceneMgr.Mode.HUB || SceneMgr.Get().IsTransitionNowOrPending()
-                || LocalLadder.Screen == "Playing" || LocalLadder.Screen == "Starting" || Profile.Pending != null
-                || Profile.PendingRewardPresentation != null)
+                || LocalLadder.Screen == "Playing" || LocalLadder.Screen == "Starting" || Profile.HasPendingMatch
+                || Profile.HasPendingRewardPresentation)
             { Refuse("home busy or match pending"); return false; }
             if (FriendChallengeMgr.Get()?.HasChallenge() == true || __instance.m_StoreButton.IsVisualClosed())
             { Refuse("store button closed or challenge active"); return false; }
@@ -3065,7 +3065,7 @@ internal static class NativeShop
             if (__0.PaymentCurrency != CurrencyType.GOLD
                 || !ValidProduct(products.GetProductDataModel(__0.PmtProductId))
                 || !NativeShopPurchase.QuantityAllowed(NativeShopPurchase.Product(__0.PmtProductId), __0.Quantity)
-                || (collection == null && Profile.Pending != null))
+                || (collection == null && Profile.HasPendingMatch))
                 throw new InvalidOperationException("invalid local gold purchase or profile busy");
             if (!shopOpen && CollectionPurchaseContext(__0.PmtProductId, collection) == null) throw new InvalidOperationException("local shop is not open");
             var local = NativeShopPurchase.Product(__0.PmtProductId);
@@ -3180,7 +3180,7 @@ internal static class NativeShop
             {
                 if (purchaseCommitTask == null)
                 {
-                    if (!Enabled || !ready || Profile.Pending != null
+                    if (!Enabled || !ready || Profile.HasPendingMatch
                         || NativeShopPurchase.Blocker(Profile, NativeShopPurchase.Product(transaction.PMTProductID.GetValueOrDefault())) != null
                         || LocalLadder.Screen == "Playing" || LocalLadder.Screen == "Starting")
                         throw new InvalidOperationException("local purchase context changed while loading");
