@@ -945,9 +945,40 @@ internal static class ZhTranslator
         return ClassNames.TryGetValue(trimmed, out zh) ? zh : raw;
     }
 
-    internal static string TranslateOverlay(string input)
+    // Overlay labels have extra rules (e.g. "Page 4"). Keep both results distinct.
+    private const int CacheLimit = 4096;
+    private static readonly Dictionary<(string Text, bool Overlay), string> translations = new Dictionary<(string, bool), string>();
+    private static readonly Queue<(string Text, bool Overlay)> inserted = new Queue<(string, bool)>();
+
+    private static string Cached(string input, bool overlay)
     {
-        if (string.IsNullOrEmpty(input)) return input;
+        var key = (input, overlay);
+        if (input.Length <= 512)
+        {
+            lock (translations)
+                if (translations.TryGetValue(key, out string hit)) return hit == input ? input : hit;
+        }
+
+        // Nested translations may re-enter the cache. Never hold the lock while running rules.
+        string result = overlay ? OverlayText(input) : DynamicText(input);
+        if (input.Length <= 512)
+        {
+            lock (translations)
+            {
+                if (translations.ContainsKey(key)) return result;
+                if (translations.Count == CacheLimit) translations.Remove(inserted.Dequeue());
+                translations.Add(key, result);
+                inserted.Enqueue(key);
+            }
+        }
+        return result;
+    }
+
+    internal static string TranslateOverlay(string input) =>
+        string.IsNullOrEmpty(input) ? input : Cached(input, true);
+
+    private static string OverlayText(string input)
+    {
         bool selected = input.StartsWith("> ", StringComparison.Ordinal);
         string value = selected ? input.Substring(2) : input;
         string translated = Translate(value);
@@ -975,13 +1006,6 @@ internal static class ZhTranslator
     internal static string Translate(string input)
     {
         if (string.IsNullOrEmpty(input)) return input;
-        string direct;
-        if (Exact.TryGetValue(input, out direct)) return direct;
-        if (ClassNames.TryGetValue(input, out direct)) return direct;
-        if (ShopZhCN.TryTranslateDeckTitle(input, out direct)) return direct;
-        if (ShopZhCN.TryTranslateDeckPreview(input, out direct)) return direct;
-        if (AchievementsZhCN.Exact.TryGetValue(input, out direct)) return direct;
-
         // Fast bail-out when there are no ASCII letters outside <...> rich-text tags (already Chinese / numeric / punctuation)
         bool hasAsciiLetter = false;
         bool inTag = false;
@@ -993,6 +1017,15 @@ internal static class ZhTranslator
             if (!inTag && ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z'))) { hasAsciiLetter = true; break; }
         }
         if (!hasAsciiLetter) return input;
+        if (Exact.TryGetValue(input, out string direct)) return direct;
+        return Cached(input, false);
+    }
+
+    private static string DynamicText(string input)
+    {
+        if (ClassNames.TryGetValue(input, out string direct)) return direct;
+        if (ShopZhCN.TryTranslateDeckTitle(input, out direct)) return direct;
+        if (ShopZhCN.TryTranslateDeckPreview(input, out direct)) return direct;
 
         string achTranslated = AchievementsZhCN.Translate(input, Translate);
         if (achTranslated != null) return achTranslated;

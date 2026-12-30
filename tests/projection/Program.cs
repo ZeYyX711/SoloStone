@@ -825,6 +825,7 @@ catch (TargetInvocationException e) { Check(e.InnerException is MissingMethodExc
 Check(type!.GetMethod("TryGetDefinitionTag", BindingFlags.Static|BindingFlags.NonPublic) != null, "definition tag projection is implemented");
 Check(type!.GetMethod("TryGetDbfTag", BindingFlags.Static|BindingFlags.NonPublic) != null, "DBF tag projection is implemented");
 void Definition(bool context, bool loaded, bool canonical, string id, int tag, bool applies, int value) {
+    if (applies) Check(NativeUIProjection.SupportsDefinitionTag(tag), "definition prefilter: " + tag);
     object[] args = { context, loaded, canonical, id, tag, 0 };
     Check((bool)Call("TryGetDefinitionTag",args) == applies && (int)args[5] == value,
         "definition " + context + ":" + loaded + ":" + canonical + ":" + id + ":" + tag);
@@ -848,6 +849,7 @@ foreach (string name in LocalCardCatalog.NativeAuditTags.Except(new[] { "CARD_SE
 foreach (string refName in LocalCardCatalog.NativeAuditReferencedTags)
 {
     var refTag = Enum.Parse<SabberStoneCore.Enums.GameTag>(refName);
+    Check(NativeUIProjection.SupportsReferencedTag((int)refTag), "referenced prefilter: " + refName);
     var factCard = SabberStoneCore.Model.Cards.FromId("DINO_410");
     factCard.RefTags.TryGetValue(refTag, out int factReferenced);
     object[] refArgs = { true, "DINO_410", (int)refTag, 0 };
@@ -1130,8 +1132,9 @@ foreach (bool nativeOpenable in new[] { false, true })
 }
 Check((string)Call("PackTypeForBooster", 975) == "EMERALD_DREAM"
     && (string)Call("PackTypeForBooster", 1047) == "ESCAPEFROM_VIOLET_HOLD"
-    && !FairPackRules.IsKnown("BE") && Call("PackTypeForBooster", 1057) == null,
-    "release fixtures include active EDR/JAIL and exclude inactive BE");
+    && FairPackRules.IsKnown("BE") && (string)Call("PackTypeForBooster", 1057) == "BE"
+    && Call("PackTypeForBooster", int.MaxValue) == null,
+    "release fixtures include active EDR/JAIL/BE and exclude unknown boosters");
 var mixedPacks = allPackTypes.Select((packType, index) => (packType, index + 2)).Reverse().ToArray();
 var mixedStacks = PackStacks(mixedPacks);
 var expectedStacks = mixedPacks.Reverse().Select(pack => (FairPackRules.NativeBoosterId(pack.packType), pack.Item2));

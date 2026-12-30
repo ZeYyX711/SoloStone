@@ -14,6 +14,7 @@
     <Compile Include="../../plugin/HandheldPolicy.cs" Link="HandheldPolicy.cs" />
     <Compile Include="../../plugin/NpcDifficultyIds.cs" Link="NpcDifficultyIds.cs" />
     <Compile Include="../../plugin/ProfileMenuGeometry.cs" Link="ProfileMenuGeometry.cs" />
+    <Compile Include="../../plugin/ProfileChoiceTiming.cs" Link="ProfileChoiceTiming.cs" />
     <Compile Include="../../plugin/NativeSaveDeleteText.cs" Link="NativeSaveDeleteText.cs" />
     <Compile Include="../../plugin/NativeHelpText.cs" Link="NativeHelpText.cs" />
     <Compile Include="../../plugin/NativeCreditsText.cs" Link="NativeCreditsText.cs" />

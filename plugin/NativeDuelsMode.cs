@@ -22,6 +22,8 @@ internal static class NativeDuelsMode
     private static ManualLogSource log;
     private static string reportsDirectory;
     private static RunDefinition definition;
+    private static object displayedLedger;
+    private static RunState displayedRun;
     private static DuelsOpponentCatalog opponentCatalog;
     private static RunEngine engine;
     private static DuelsMatchmaker matchmaker;
@@ -342,11 +344,24 @@ internal static class NativeDuelsMode
                 nextSettlementRetryAt = UnityEngine.Time.realtimeSinceStartup + 2f;
                 TryFlushPendingSettlement();
             }
-            RunState run = LocalLadder.Profile.RunOf(definition);
+            // Read after settlement. Only the display path shares this snapshot across frames.
+            var profile = LocalLadder.Profile;
+            object ledger = profile.LedgerIdentity;
+            if (!ReferenceEquals(ledger, displayedLedger))
+            {
+                displayedRun = profile.RunOf(definition);
+                displayedLedger = ledger;
+            }
+            RunState run = displayedRun;
             NativeDuelsVaultUI.Update(run);
             SyncInMatchBanner(run);
-            PollDuelsPopups(LocalLadder.Profile, run);
+            PollDuelsPopups(profile, run);
             SyncGuestPickerVisibility();
+        }
+        else
+        {
+            displayedRun = null;
+            displayedLedger = null;
         }
 #if !SOLOSTONE_RELEASE
         PollTestTrigger();

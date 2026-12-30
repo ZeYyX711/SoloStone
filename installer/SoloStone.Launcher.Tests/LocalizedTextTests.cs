@@ -150,6 +150,11 @@ static partial class Program
                         string current=SabberStoneCore.Model.Cards.FromId(id).Text;
                         Check(LocalizedCardText.Lookup(locale,id,current,out var text)==LocalizedCardText.Status.Localized && text.Any(c=>c>='一' && c<='龥'),
                             "Chinese rule supplement: "+id);
+                        long before=GC.GetAllocatedBytesForCurrentThread();
+                        for(int i=0;i<1000;i++)
+                            if(LocalizedCardText.Lookup(locale,id,current,out var again)!=LocalizedCardText.Status.Localized || again!=text)
+                                throw new Exception("Repeated rule lookup changed: "+id);
+                        Check(GC.GetAllocatedBytesForCurrentThread()==before,"warmed rule lookup allocated: "+id);
                         Check(LocalizedCardText.Lookup(locale,id,current+" changed",out var drift)!=LocalizedCardText.Status.Localized && drift==null,
                             "Chinese rule supplement rejects changed English: "+id);
                     }

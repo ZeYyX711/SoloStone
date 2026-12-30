@@ -698,9 +698,14 @@ public sealed partial class DeckPlanEvaluator : IStateEvaluator
     internal static int Tag(FairCard c, GameTag tag) { int v; return c.Tags.TryGetValue(tag, out v) ? v : 0; }
     internal double DiscoverBonus(string id, string source)
     {
-        foreach (var pref in Plan.DiscoverPreferences.Where(p => source == null || p.SourceCardId == source)) {
-            int i = pref.PreferredCardIds.ToList().IndexOf(id);
-            if (i >= 0) return (pref.PreferredCardIds.Count - i) * .001;
+        var preferences = Plan.DiscoverPreferences;
+        for (int p = 0; p < preferences.Count; p++)
+        {
+            var pref = preferences[p];
+            if (source != null && pref.SourceCardId != source) continue;
+            var ids = pref.PreferredCardIds;
+            for (int i = 0; i < ids.Count; i++)
+                if (ids[i] == id) return (ids.Count - i) * .001;
         }
         return 0;
     }

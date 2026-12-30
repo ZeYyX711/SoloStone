@@ -342,6 +342,26 @@ lives in `tests/shared/`, linked into each suite (a few small test helpers are s
 
 If you are not sure, run everything.
 
+## Settings click timing and Chinese translation checks
+
+For a local timing build, add `-p:SoloStonePerf=true` to the installer plugin build in
+[BUILDING.md](BUILDING.md). Use the same client, build flags, save and display settings for both runs.
+Record the source revisions, client build, locale, display resolution, frame cap, tracker settings and
+save size alongside the results. Keep test hooks off for a release-path measurement.
+
+In Options, change Pace and NPC Difficulty, then quit normally. The plugin log reports up to the last
+256 successful choices as `PROFILE_CHOICE_MS`. The three durations cover snapshot preparation through the
+commit call, validation and rewards, and serialization through file publication. The fields ending in
+`At` measure elapsed milliseconds from the release handler to publication, UI refresh completion and
+the end of that rendered frame. Frame end is a proxy for visible feedback. Unchanged choices have no
+publish time. Failed choices and the new-save wizard are excluded. Normal builds omit these probes.
+
+Keep a copy of the original plugin before rebuilding. From the repository root, run
+`dotnet run --file tests/zhcn/Compare.cs -c Release -- <original.dll> <candidate.dll>`.
+The check calls both translation entry points in each assembly using the English and Chinese UI files,
+dictionary entries and mixed labels. It also exercises cache eviction and reports warm allocations
+and elapsed time on the SDK runtime. Measure Unity frame times separately.
+
 ## Goldens
 
 A golden file holds a set of recorded games. Each game is a list of action numbers ("take legal move 28, then 3,

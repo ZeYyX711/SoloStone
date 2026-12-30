@@ -24,6 +24,15 @@ internal static class NativeHomeTests
         var campaignLogs = new List<string>();
         NativeHomeUI.ApplyModePolicy(box, campaignLogs.Add);
         Check(box.m_BattleGroundsButton.GetText() == "Fan-made modes", "disabled Battlegrounds face must read Fan-made modes");
+        LocalNativeText.Locale = "zhCN";
+        try
+        {
+            NativeHomeUI.ApplyModePolicy(box, null);
+            Check(box.m_BattleGroundsButton.GetText() == "玩家自制模式", "Chinese fan modes label");
+        }
+        finally { LocalNativeText.Locale = null; }
+        NativeHomeUI.ApplyModePolicy(box, null);
+        Check(box.m_BattleGroundsButton.GetText() == "Fan-made modes", "restore the English label");
         Check(box.m_ArenaButton.GetText() == "Native mode", "Arena face keeps its native label");
         box.m_BattleGroundsButton.SetText("Battlegrounds"); // Box.SetupButtonText on HUB load
         NativeHomeUI.BeginHub();
@@ -433,6 +442,11 @@ internal class PegUIElement : UnityEngine.Component
 internal class BoxMenuButton : PegUIElement { public UnityEngine.Renderer m_ButtonMeshRenderer; public UnityEngine.Component m_TextMesh = null; public string Text = "Native mode"; public string GetText() => Text; public void SetText(string text) => Text = text; }
 internal sealed class StoreButton : PegUIElement { public UberText m_storeText, m_storeClosedText; }
 internal sealed class UberText : UnityEngine.Component { public string Text { get; set; } }
+internal static class LocalNativeText
+{
+    internal static string Locale;
+    internal static string ClientLocale() => Locale;
+}
 internal static class GameStrings
 {
     public static string JournalText = "Journal";

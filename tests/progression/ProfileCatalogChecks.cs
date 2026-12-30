@@ -308,6 +308,13 @@ internal static class ProfileCatalogChecks
             using (var profile = new LocalProfile(path))
                 Check(profile.UnopenedPacks == LocalWelcomeGift.Packs + 2 && profile.PendingMilestoneCatchUp != null, "historical catch-up survives reopen");
             Check(bytes.SequenceEqual(File.ReadAllBytes(path)), "historical catch-up remains idempotent");
+            using (var profile = new LocalProfile(path))
+            {
+                Check(profile.HasPendingMilestoneCatchUp, "unacknowledged catch-up is pending");
+                profile.AcknowledgeMilestoneCatchUp(profile.PendingMilestoneCatchUp.Id);
+                Check(!profile.HasPendingMilestoneCatchUp && profile.PendingMilestoneCatchUp == null,
+                    "acknowledged catch-up no longer blocks welcome");
+            }
         }
         Console.WriteLine("PASS normal and cosmetics-only historical catch-up remains paid once");
     }

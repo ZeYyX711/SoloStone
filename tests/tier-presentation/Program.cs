@@ -293,5 +293,11 @@ static class Program
         NativeAchievementToast.Active = false;
         NativeTierRewards.Update();
         Check(LocalTierRewardCatchUp.LastIdle, "tier catch-up resumes after achievement toast retirement");
+        NativeUIProbe.RewardProfile.HasPendingMatch = true;
+        NativeTierRewards.Update();
+        Check(!LocalTierRewardCatchUp.LastIdle, "a pending match blocks tier catch-up");
+        NativeUIProbe.RewardProfile = null;
+        NativeTierRewards.Update();
+        Check(LocalTierRewardCatchUp.LastIdle, "an unbound profile has no pending match");
     }
 }

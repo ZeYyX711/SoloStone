@@ -103,7 +103,6 @@ internal static class CardArt
             Graphics.Blit(texture, target, Vector2.one, Vector2.zero);
             RenderTexture.active = target;
             copy.ReadPixels(new Rect(0, 0, Probe, Probe), 0, 0);
-            copy.Apply();
             Color32[] pixels = copy.GetPixels32();
             var whites = new int[Probe];
             int rowFrom = Mathf.RoundToInt(Probe * .3f), rowTo = Mathf.RoundToInt(Probe * .7f);
@@ -113,7 +112,10 @@ internal static class CardArt
                     Color32 pixel = pixels[y * Probe + x];
                     if (pixel.r >= 230 && pixel.g >= 230 && pixel.b >= 230) whites[x]++;
                 }
-            return whites.Select(count => count >= (rowTo - rowFrom) / 4).ToArray();
+            var blank = new bool[Probe];
+            int threshold = (rowTo - rowFrom) / 4;
+            for (int x = 0; x < Probe; x++) blank[x] = whites[x] >= threshold;
+            return blank;
         }
         finally
         {

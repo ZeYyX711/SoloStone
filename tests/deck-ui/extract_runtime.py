@@ -9,12 +9,14 @@ if placement_selection is None:
     raise ValueError("Missing production mulligan placement selection")
 profiles = (Path(__file__).parents[2] / "plugin/NativeProfileSelector.cs").read_text()
 profile_members = []
-for name in ("Build", "ConfigureMeta", "QueueTooltipTrace", "SampleTooltipTrace", "ArrangePaceRow", "ArrangeDifficultyRow", "CenterPaceRows", "PlacePaceText", "TextHeight", "ArrangePaceNote", "StackPaceRows", "SamplePaceCheck", "Corners"):
+for name in ("Build", "BindChoice", "ChoicesChanged", "ConfigureMeta", "QueueTooltipTrace", "SampleTooltipTrace", "ArrangePaceRow", "ArrangeDifficultyRow", "CenterPaceRows", "PlacePaceText", "TextHeight", "ArrangePaceNote", "StackPaceRows", "SamplePaceCheck", "Corners"):
     method = re.search(r"^    (?:private|internal) (?:static )?(?:void|float|IEnumerable<Vector3>) " + name + r"\([^)]*\)\n    \{.*?^    }", profiles, re.M | re.S)
     if method is None:
         raise ValueError("Missing production profile menu method: " + name)
     profile_members.append(method.group())
 pace_row = re.search(r"^    private GameObject ChoiceRow\(.*?^    }", profiles, re.M | re.S).group()
+if "Build();" in pace_row:
+    raise ValueError("Choosing a pace or difficulty must not rebuild the menu and restart the click lockout")
 pace_layout = re.search(r"        beforeLayout.Add\(\(\) => \{.*?        }\);", pace_row, re.S).group()
 profile_members.append("private void AddPaceLayout(GameObject wrapper, Mesh mesh, float localUnit, float localWidth, "
     "Component name, Component stats, PegUIElement control, Component glyph, bool kit) {\n"

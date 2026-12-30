@@ -24,6 +24,9 @@ internal static class NativeMacCursor
     private static FieldInfo downArrTex, downArrHot, downArrTex64, downArrHot64;
     private static FieldInfo targetTex, targetHot, targetTex64, targetHot64;
     private static FieldInfo targetValidTex, targetValidHot, targetValidTex64, targetValidHot64;
+    private static object cachedInstance;
+    private static readonly Texture2D[] cachedTex = new Texture2D[14];
+    private static readonly Vector2[] cachedHot = new Vector2[14];
 
     internal static void Initialize(Harmony harmony, ManualLogSource logger)
     {
@@ -121,47 +124,66 @@ internal static class NativeMacCursor
             }
 
             int mode = Convert.ToInt32(currentModeField.GetValue(__instance));
-            FieldInfo texF = null, hotF = null, fbTexF = null, fbHotF = null;
-            switch (mode)
+            if (mode < 0 || mode >= cachedTex.Length) return false;
+            if (!ReferenceEquals(cachedInstance, __instance))
             {
-                case 0: // UP
-                case 2: // OVER
-                case 4: // STOPDRAG
-                case 6: // STOPWAITING
-                    texF = upTex; hotF = upHot; fbTexF = upTex64; fbHotF = upHot64; break;
-                case 1: // DOWN
-                    texF = downTex; hotF = downHot; fbTexF = downTex64; fbHotF = downHot64; break;
-                case 3: // DRAG
-                    texF = dragTex; hotF = dragHot; fbTexF = dragTex64; fbHotF = dragHot64; break;
-                case 5: // WAITING
-                    texF = waitTex; hotF = waitHot; fbTexF = waitTex64; fbHotF = waitHot64; break;
-                case 7: // DOWNWAITING
-                    texF = waitDownTex; hotF = waitDownHot; fbTexF = waitDownTex64; fbHotF = waitDownHot64; break;
-                case 8: // LEFTARROW
-                    texF = leftTex; hotF = leftHot; fbTexF = leftTex64; fbHotF = leftHot64; break;
-                case 9: // RIGHTARROW
-                    texF = rightTex; hotF = rightHot; fbTexF = rightTex64; fbHotF = rightHot64; break;
-                case 10: // UPARROW
-                    texF = upArrTex; hotF = upArrHot; fbTexF = upArrTex64; fbHotF = upArrHot64; break;
-                case 11: // DOWNARROW
-                    texF = downArrTex; hotF = downArrHot; fbTexF = downArrTex64; fbHotF = downArrHot64; break;
-                case 12: // TARGET
-                    texF = targetTex; hotF = targetHot; fbTexF = targetTex64; fbHotF = targetHot64; break;
-                case 13: // TARGET_VALID
-                    texF = targetValidTex; hotF = targetValidHot; fbTexF = targetValidTex64; fbHotF = targetValidHot64; break;
-                default:
-                    return false;
+                cachedInstance = __instance;
+                Array.Clear(cachedTex, 0, cachedTex.Length);
+                Array.Clear(cachedHot, 0, cachedHot.Length);
+            }
+            var tex = cachedTex[mode];
+            Vector2 hot;
+            if (tex != null)
+            {
+                hot = cachedHot[mode];
+            }
+            else
+            {
+                FieldInfo texF = null, hotF = null, fbTexF = null, fbHotF = null;
+                switch (mode)
+                {
+                    case 0: // UP
+                    case 2: // OVER
+                    case 4: // STOPDRAG
+                    case 6: // STOPWAITING
+                        texF = upTex; hotF = upHot; fbTexF = upTex64; fbHotF = upHot64; break;
+                    case 1: // DOWN
+                        texF = downTex; hotF = downHot; fbTexF = downTex64; fbHotF = downHot64; break;
+                    case 3: // DRAG
+                        texF = dragTex; hotF = dragHot; fbTexF = dragTex64; fbHotF = dragHot64; break;
+                    case 5: // WAITING
+                        texF = waitTex; hotF = waitHot; fbTexF = waitTex64; fbHotF = waitHot64; break;
+                    case 7: // DOWNWAITING
+                        texF = waitDownTex; hotF = waitDownHot; fbTexF = waitDownTex64; fbHotF = waitDownHot64; break;
+                    case 8: // LEFTARROW
+                        texF = leftTex; hotF = leftHot; fbTexF = leftTex64; fbHotF = leftHot64; break;
+                    case 9: // RIGHTARROW
+                        texF = rightTex; hotF = rightHot; fbTexF = rightTex64; fbHotF = rightHot64; break;
+                    case 10: // UPARROW
+                        texF = upArrTex; hotF = upArrHot; fbTexF = upArrTex64; fbHotF = upArrHot64; break;
+                    case 11: // DOWNARROW
+                        texF = downArrTex; hotF = downArrHot; fbTexF = downArrTex64; fbHotF = downArrHot64; break;
+                    case 12: // TARGET
+                        texF = targetTex; hotF = targetHot; fbTexF = targetTex64; fbHotF = targetHot64; break;
+                    case 13: // TARGET_VALID
+                        texF = targetValidTex; hotF = targetValidHot; fbTexF = targetValidTex64; fbHotF = targetValidHot64; break;
+                    default:
+                        return false;
+                }
+
+                tex = texF?.GetValue(__instance) as Texture2D;
+                hot = hotF != null ? (Vector2)hotF.GetValue(__instance) : Vector2.zero;
+                if (tex == null)
+                {
+                    tex = fbTexF?.GetValue(__instance) as Texture2D;
+                    hot = fbHotF != null ? (Vector2)fbHotF.GetValue(__instance) : Vector2.zero;
+                }
+                if (tex == null) return true;
+                cachedTex[mode] = tex;
+                cachedHot[mode] = hot;
             }
 
-            var tex = texF?.GetValue(__instance) as Texture2D;
-            Vector2 hot = hotF != null ? (Vector2)hotF.GetValue(__instance) : Vector2.zero;
-            if (tex == null)
-            {
-                tex = fbTexF?.GetValue(__instance) as Texture2D;
-                hot = fbHotF != null ? (Vector2)fbHotF.GetValue(__instance) : Vector2.zero;
-            }
-            if (tex == null) return true;
-
+            // Always call SetCursor so macOS Cmd+Tab focus returns never leave a stale cursor.
             Cursor.SetCursor(tex, hot, CursorMode.Auto);
             return false;
         }

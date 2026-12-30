@@ -34,7 +34,7 @@ namespace SabberStoneCore.Actions
         /// <summary>True while either player controls an active Secret suppressor: Secrets can't be revealed.</summary>
         internal static bool Suppressed(Game game) => game != null && !SecretSuppressors.IsEmpty && (HasWitness(game.Player1) || HasWitness(game.Player2));
 
-        private static bool HasWitness(Controller c) => c?.BoardZone.Interactable.Any(m =>
+        private static bool HasWitness(Controller c) => c?.BoardZone.AnyInteractable(m =>
             !m.IsSilenced && !m.IsDead && !m.ToBeDestroyed && SecretSuppressors.Includes(m.Card)) == true;
 
         public static void CounterMinion(Minion minion)

@@ -29,10 +29,14 @@ namespace SabberStoneCore.Model
         [field: NonSerialized] public string ActiveMetaId { get; }
         [field: NonSerialized] public IReadOnlyList<Meta> Metas { get; }
         [NonSerialized] private readonly HashSet<int> inactiveSetIds;
+        [NonSerialized] private readonly HashSet<int> activeSetIds, packSetIds, extraSetIds;
+        [NonSerialized] private readonly HashSet<string> extraIds;
+        [NonSerialized] private readonly Meta active;
+        [NonSerialized] private readonly bool ambiguousSets;
         public IReadOnlyList<string> Sets { get; }
         public IReadOnlyList<string> PackEligibleSets => Array.AsReadOnly(Sets.Where(s => s != "CORE").ToArray());
-        public IReadOnlyList<string> ExtraCards => Metas.SingleOrDefault(m => m.Id == ActiveMetaId)?.ExtraCards ?? Array.Empty<string>();
-        public string NewestSet => Metas.SingleOrDefault(m => m.Id == ActiveMetaId)?.NewestSet;
+        public IReadOnlyList<string> ExtraCards => active?.ExtraCards ?? Array.Empty<string>();
+        public string NewestSet => active?.NewestSet;
         public IReadOnlyList<Member> Members { get; }
         public IReadOnlyList<Dependency> Dependencies { get; }
         public IReadOnlyDictionary<string, string> SourceHashes { get; }
@@ -42,6 +46,12 @@ namespace SabberStoneCore.Model
         {
             PolicyVersion = version; ClientBuild = build;
             ActiveMetaId = activeMetaId; Metas = Array.AsReadOnly(metas);
+            active = metas.SingleOrDefault(m => m.Id == activeMetaId);
+            ambiguousSets = metas.Any(m => m != active && m.Sets.SequenceEqual(sets));
+            activeSetIds = new HashSet<int>(active?.SetIds.Values ?? Array.Empty<int>());
+            packSetIds = new HashSet<int>(active?.SetIds.Where(p => p.Key != "CORE").Select(p => p.Value) ?? Array.Empty<int>());
+            extraSetIds = new HashSet<int>(metas.SelectMany(m => m.ExtraCardSetIds.Values));
+            extraIds = new HashSet<string>(metas.SelectMany(m => m.ExtraCards), StringComparer.Ordinal);
             inactiveSetIds = new HashSet<int>(metas.SelectMany(m => m.SetIds)
                 .Where(pair => !sets.Contains(pair.Key)).Select(pair => pair.Value));
             Sets = Array.AsReadOnly(sets); Members = Array.AsReadOnly(members);
@@ -53,10 +63,17 @@ namespace SabberStoneCore.Model
 
         // Historical Classic catalogs remain supported; known future sets never become Past cards.
         public bool AllowsSet(int setId) => !inactiveSetIds.Contains(setId);
-        public bool AllowsCard(Card card) => AllowsCard(card, Sets);
+        public bool AllowsCard(Card card)
+        {
+            if (card == null) return false;
+            if (IsStandard(card)) return true;
+            int set = (int)card.Set;
+            return !extraIds.Contains(card.Id) && !extraSetIds.Contains(set) && AllowsSet(set);
+        }
         internal bool AllowsCard(Card card, IReadOnlyList<string> sets)
         {
             if (card == null) return false;
+            if (ReferenceEquals(sets, Sets)) return AllowsCard(card);
             var meta = Metas.SingleOrDefault(m => m.Sets.SequenceEqual(sets));
             if (meta != null && (meta.SetIds.Values.Contains((int)card.Set) || meta.ExtraCards.Contains(card.Id)))
                 return true;
@@ -68,19 +85,21 @@ namespace SabberStoneCore.Model
         // Standard format (#87): the active meta's own sets and its listed extra cards, nothing else. Unlike AllowsCard,
         // a set that no meta lists (Basic, Classic, Hall of Fame, Vanilla, older expansions) is Wild, as on retail.
         // Deck legality only: game pools keep using AllowsCard.
-        public bool IsStandard(Card card)
+        public bool IsStandard(Card card) => card != null && (IsStandardSet((int)card.Set)
+            || active?.ExtraCardSetIds.ContainsKey(card.Id) == true);
+        public bool IsStandardSet(int setId)
         {
-            var meta = Metas.SingleOrDefault(m => m.Sets.SequenceEqual(Sets));
-            return card != null && meta != null && (meta.SetIds.Values.Contains((int)card.Set) || meta.ExtraCards.Contains(card.Id));
+            // A set sequence alone cannot select between two metas with different extra cards.
+            if (ambiguousSets) throw new InvalidOperationException("Multiple metas share the active sets");
+            return activeSetIds.Contains(setId);
         }
-        public bool IsStandardSet(int setId) =>
-            Metas.SingleOrDefault(m => m.Sets.SequenceEqual(Sets))?.SetIds.Values.Contains(setId) == true;
         // A set some meta lists but the active one does not yet (a future expansion such as BE): not Wild, just unreleased.
         public bool IsUnreleasedMetaSet(int setId) => inactiveSetIds.Contains(setId);
 
-        public bool IsPackEligible(Card card) => card != null && !Metas.Any(m => m.ExtraCards.Contains(card.Id))
-            && (Metas.SingleOrDefault(m => m.Id == ActiveMetaId)?.SetIds.Any(p => p.Key != "CORE" && p.Value == (int)card.Set)
-                ?? Members.Any(m => m.CardId == card.Id && PackEligibleSets.Contains(m.Set)));
+        public bool IsPackEligible(Card card) => card != null && !extraIds.Contains(card.Id)
+            && (active != null ? packSetIds.Contains((int)card.Set) : LegacyPackEligible(card.Id));
+
+        private bool LegacyPackEligible(string id) => Members.Any(m => m.CardId == id && PackEligibleSets.Contains(m.Set));
 
         public sealed class Meta
         {

@@ -36,8 +36,8 @@ internal sealed class NativeCosmeticCheck : MonoBehaviour
         NativeTestControl.AssertMainThread();
         var profile = LocalLadder.Profile;
         if (!NativeUIProbe.ShopContextReady || !SceneMgr.IsInitialized() || SceneMgr.Get().GetMode() != SceneMgr.Mode.HUB
-            || LocalLadder.Screen != "Menu" || profile == null || profile.Pending != null
-            || profile.PendingRewardPresentation != null || profile.PackRevealPending)
+            || LocalLadder.Screen != "Menu" || profile == null || profile.HasPendingMatch
+            || profile.HasPendingRewardPresentation || profile.PackRevealPending)
             throw new InvalidOperationException("Cosmetic checks require idle HUB with no match or pending presentation");
     }
 

@@ -67,6 +67,9 @@ public sealed class OfflineProbe : BaseUnityPlugin
             StartupTiming.Begin(message => Logger.LogInfo(message), Time.realtimeSinceStartup);
             InitializeProbe();
             StartupTiming.End();
+#if SOLOSTONE_PERF
+            StartCoroutine(MeasureChoiceFrames());
+#endif
         }
         catch (Exception error) { Fatal(error); }
     }
@@ -629,7 +632,22 @@ public sealed class OfflineProbe : BaseUnityPlugin
         NativeWeaponDurabilityGate.ApplicationFocus(focused);
         ClientBridge.ChoiceApplicationFocus(focused);
     }
-    private void OnApplicationQuit() { ClientBridge.CloseMatchJournal(); NativeFxTelemetry.CloseDisk(); NativeCollectionStatus.FlushPendingSeen(true, true); }
+#if SOLOSTONE_PERF
+    private System.Collections.IEnumerator MeasureChoiceFrames()
+    {
+        var frame = new WaitForEndOfFrame();
+        while (true) { yield return frame; ProfileChoiceTiming.FrameEnded(); }
+    }
+#endif
+    private void OnApplicationQuit()
+    {
+        ClientBridge.CloseMatchJournal();
+        NativeFxTelemetry.CloseDisk();
+        NativeCollectionStatus.FlushPendingSeen(true, true);
+#if SOLOSTONE_PERF
+        ProfileChoiceTiming.Report(line => Logger.LogInfo(line));
+#endif
+    }
     private void OnDestroy() { DeckExperience.Shutdown(); NativeCollectionStatus.FlushPendingSeen(true, true); NativeTestControl.Shutdown(); LocalLadder.Shutdown(); }
 }
 

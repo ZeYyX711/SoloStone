@@ -17,11 +17,17 @@ namespace SabberStoneCore.Actions
         // Retail CARD_ALTERNATE_COST=4; semantic grant lives in an exported controller attachment.
         private const CostPaymentKind OpponentHealth = (CostPaymentKind)4;
         internal static long NextPaymentOrder(Game game) => checked(++game.CostState.PaymentClock);
+        private static bool IsOpponentHealthGrant(Enchantment e) => e.Card.Id == "EDR_489e1";
+        private static bool IsArmorGrant(Enchantment e) => e.Card.Id == "RLK_659e" && e.ScriptTag1 > 0;
+        private static bool IsFrostTax(Enchantment e) => e.Card.Id == "TTN_450e";
+        private static bool RaisesCostFloor(Minion m) => m.Card.Id == "TTN_924" && !m.IsSilenced && !m.IsDead;
+
+        // Payment removes attachments, so only the mutating path needs snapshots.
         private static Enchantment[] OpponentHealthGrants(Controller controller) => controller.AppliedEnchantments?
-            .Where(e => e.Card.Id == "EDR_489e1").ToArray() ?? Array.Empty<Enchantment>();
+            .Where(IsOpponentHealthGrant).ToArray() ?? Array.Empty<Enchantment>();
 
         private static Enchantment[] ArmorGrants(Controller owner) => owner.AppliedEnchantments?
-            .Where(e=>e.Card.Id=="RLK_659e"&&e.ScriptTag1>0).ToArray()??Array.Empty<Enchantment>();
+            .Where(IsArmorGrant).ToArray() ?? Array.Empty<Enchantment>();
 
         public static void GrantMinionArmor(IPlayable source)
         {
@@ -319,15 +325,18 @@ namespace SabberStoneCore.Actions
                         amount = Math.Max(0, amount - rule.Reduction);
                 }
             // Each drawn Frost Plague taxes the next real hand payment, capped at ten without reducing cards already over ten.
-            if (!(source is HeroPower) && source.Zone == source.Controller.HandZone && amount < 10)
-                amount = Math.Min(10, amount + FrostTaxes(source.Controller).Length);
+            if (!(source is HeroPower) && source.Zone == source.Controller.HandZone && amount < 10
+                && source.Controller.AppliedEnchantments != null)
+                foreach (var tax in source.Controller.AppliedEnchantments)
+                    if (IsFrostTax(tax) && ++amount == 10) break;
             // Actual Echo copies keep their floor even when the aura that granted Echo leaves play.
             if (amount == 0 && source.Zone == source.Controller.HandZone && source[GameTag.GHOSTLY] == 1 &&
                 source.Card[GameTag.NON_KEYWORD_ECHO] == 0)
                 amount = 1;
-            if (source.Zone == source.Controller.HandZone && source is not HeroPower &&
-                source.Game.Player1.BoardZone.Interactable.Concat(source.Game.Player2.BoardZone.Interactable).Any(m=>m.Card.Id=="TTN_924"&&!m.IsSilenced&&!m.IsDead))
-                amount=Math.Max(2,amount);
+            if (amount < 2 && source.Zone == source.Controller.HandZone && source is not HeroPower &&
+                (source.Game.Player1.BoardZone.AnyInteractable(RaisesCostFloor) ||
+                 source.Game.Player2.BoardZone.AnyInteractable(RaisesCostFloor)))
+                amount = 2;
             return amount;
         }
 
@@ -356,9 +365,14 @@ namespace SabberStoneCore.Actions
 
         internal static int AfterExternalCostAuras(Playable source, int amount)
         {
-            if (source.Zone == source.Controller.HandZone)
-                amount -= source.AppliedEnchantments?.Where(e => e.Card.Id == "TIME_030e1")
-                    .Sum(e => e[GameTag.TAG_SCRIPT_DATA_NUM_1]) ?? 0;
+            if (source.Zone == source.Controller.HandZone && source.AppliedEnchantments != null)
+            {
+                int discount = 0;
+                foreach (var enchantment in source.AppliedEnchantments)
+                    if (enchantment.Card.Id == "TIME_030e1")
+                        discount = checked(discount + enchantment[GameTag.TAG_SCRIPT_DATA_NUM_1]);
+                amount -= discount;
+            }
             amount = Math.Max(0, amount - DeathwingDiscount(source));
             if (FloorCostReductions.Count != 0 && source.Zone == source.Controller.HandZone && source.Controller.AppliedEnchantments != null)
                 foreach (var actor in source.Controller.AppliedEnchantments)
@@ -403,7 +417,7 @@ namespace SabberStoneCore.Actions
             if (source is Playable target && target._costOverlay != null)
                 foreach (var replacement in target._costOverlay.Payments) Replace(replacement.Kind, replacement.AppliedAt);
             // Resolve numeric rules first, then match resource predicates; freeze all applied handles.
-            var applied = new System.Collections.Generic.List<CostOneUseRule>();
+            List<CostOneUseRule> applied = null;
             int running = numeric;
             foreach (var rule in payer.Game.CostState.Rules)
                 if ((rule.SetCost.HasValue || rule.Reduction > 0 || rule.OnlyTemporary)
@@ -412,20 +426,26 @@ namespace SabberStoneCore.Actions
                     if (rule.SetCost.HasValue) running = rule.SetCost.Value;
                     if (rule.Reduction > 0)
                         running = Math.Max(0, running - rule.Reduction);
-                    applied.Add(rule);
+                    (applied ??= new List<CostOneUseRule>()).Add(rule);
                 }
             foreach (var rule in payer.Game.CostState.Rules)
                 if (rule.Kind.HasValue && Matches(rule, source, amount))
                 {
                     Replace(rule.Kind.Value, rule.AppliedAt);
+                    applied ??= new List<CostOneUseRule>();
                     if (!applied.Any(r => r.Handle == rule.Handle)) applied.Add(rule);
                 }
-            if (!(source is HeroPower) && source.Zone == payer.HandZone)
-                foreach (var grant in OpponentHealthGrants(payer)) Replace(OpponentHealth, grant.CostPaymentAppliedAt);
-            if (source is Minion && source.Zone == payer.HandZone)
-                foreach (var grant in ArmorGrants(payer)) Replace(CostPaymentKind.Armor, grant.CostPaymentAppliedAt);
-            var rules = applied.OrderBy(r => r.Handle).ToArray();
-            return new CostQuote(source.Id, payer.Id, Math.Max(0, amount), kind, rules.Select(r => r.Handle).ToArray());
+            if (payer.AppliedEnchantments != null && source.Zone == payer.HandZone && !(source is HeroPower))
+            {
+                foreach (var grant in payer.AppliedEnchantments)
+                    if (IsOpponentHealthGrant(grant)) Replace(OpponentHealth, grant.CostPaymentAppliedAt);
+                if (source is Minion)
+                    foreach (var grant in payer.AppliedEnchantments)
+                        if (IsArmorGrant(grant)) Replace(CostPaymentKind.Armor, grant.CostPaymentAppliedAt);
+            }
+            var handles = applied == null ? Array.Empty<long>() : applied.Select(r => r.Handle).ToArray();
+            if (handles.Length > 1) Array.Sort(handles);
+            return new CostQuote(source.Id, payer.Id, Math.Max(0, amount), kind, handles);
         }
 
         private static void ValidateKind(CostPaymentKind kind)
@@ -518,7 +538,7 @@ namespace SabberStoneCore.Actions
         }
 
         private static Enchantment[] FrostTaxes(Controller owner) => owner.AppliedEnchantments?
-            .Where(e=>e.Card.Id=="TTN_450e").ToArray() ?? Array.Empty<Enchantment>();
+            .Where(IsFrostTax).ToArray() ?? Array.Empty<Enchantment>();
 
         internal static void GrantFrostTax(Controller owner,IPlayable source)
         {

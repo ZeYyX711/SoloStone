@@ -15,7 +15,10 @@ internal static class NativeTurnClock
     private static bool failed;
     private static long left = -1;
     private static bool npcTurn;
-    private static string lastTrace;
+    private static bool traceValid, traceNpc, traceAnchored;
+    private static int traceTurn;
+    private static long lastSeconds = -1;
+    private static string lastText;
     // The End Turn button on screen (GUI coordinates, empty when unknown). A sample counts only once the next one agrees: the
     // button flips at each turn change, and the clock keeps its place instead of following the turning mesh.
     private static NativeMatch placedFor;
@@ -34,13 +37,19 @@ internal static class NativeTurnClock
             left = -1;
             var match = ClientBridge.CurrentMatch;
             if (!MatchOverlay.Settings.TurnCountdown || match?.Game == null || !match.PlayerTurnTimerEnabled || !MatchOverlay.InMatch())
-            { placedFor = null; lastTrace = null; return; }
-            if (!ReferenceEquals(match, placedFor)) { placedFor = match; button = lastSample = Rect.zero; buttonFrame = -100; }
+            { placedFor = null; traceValid = false; return; }
+            if (!ReferenceEquals(match, placedFor)) { placedFor = match; button = lastSample = Rect.zero; buttonFrame = -100; traceValid = false; }
             if (Time.frameCount - buttonFrame >= 15) { buttonFrame = Time.frameCount; PlaceButton(); }
             if (!match.TurnTimeLeft(out long milliseconds, out npcTurn)) return;
             left = milliseconds;
-            string trace = "turn=" + match.Game.Turn + " side=" + (npcTurn ? "npc" : "player") + " anchor=" + (button.width > 0 ? "end-turn-button" : "right-edge");
-            if (trace != lastTrace) { lastTrace = trace; log.LogInfo("TURN_CLOCK " + trace + " seconds=" + Seconds(left)); }
+            int turn = match.Game.Turn;
+            bool anchored = button.width > 0;
+            if (!traceValid || turn != traceTurn || npcTurn != traceNpc || anchored != traceAnchored)
+            {
+                traceValid = true; traceTurn = turn; traceNpc = npcTurn; traceAnchored = anchored;
+                log.LogInfo("TURN_CLOCK turn=" + turn + " side=" + (npcTurn ? "npc" : "player")
+                    + " anchor=" + (anchored ? "end-turn-button" : "right-edge") + " seconds=" + Seconds(left));
+            }
         }
         catch (Exception error) { Fail(error); }
     }
@@ -77,7 +86,12 @@ internal static class NativeTurnClock
         {
             int height = Screen.height;
             long seconds = Seconds(left);
-            string text = seconds / 60 + ":" + (seconds % 60).ToString("00");
+            if (seconds != lastSeconds)
+            {
+                lastSeconds = seconds;
+                lastText = seconds / 60 + ":" + (seconds % 60).ToString("00");
+            }
+            string text = lastText;
             float pill = NativeCardChips.PillHeight, margin = height * NativeMatchTracker.MarginShare, x, y;
             if (button.width > 0)
             {

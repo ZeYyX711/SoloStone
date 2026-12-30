@@ -25,8 +25,8 @@ public sealed partial class LocalProfile
         } catch (Exception) { return null; }
     }
 
-    public LocalMilestoneCatchUp PendingMilestoneCatchUp => data.MilestoneCatchUp == null || data.MilestoneCatchUp.Acknowledged
-        ? null : Clone(data.MilestoneCatchUp);
+    internal bool HasPendingMilestoneCatchUp => data.MilestoneCatchUp?.Acknowledged == false;
+    public LocalMilestoneCatchUp PendingMilestoneCatchUp => HasPendingMilestoneCatchUp ? Clone(data.MilestoneCatchUp) : null;
 
     public bool AcknowledgeMilestoneCatchUp(string id)
     {

@@ -443,11 +443,19 @@ internal static class HubTheme
         catch (Exception error) { active = false; log.LogWarning("HUB_THEME tick failed; disabled " + error); }
     }
 
+    private static FieldInfo spawnableItemDataField;
+    private static bool spawnableItemDataLookedUp;
+
     private static void ReportShown(Box box)
     {
         var spawnable = box.m_eventBoxDressingWidget == null ? null
             : box.m_eventBoxDressingWidget.GetComponentsInChildren<Spawnable>(true).FirstOrDefault();
-        var item = spawnable == null ? null : AccessTools.Field(typeof(Spawnable), "m_itemData").GetValue(spawnable) as SpawnableLibrary.ItemData;
+        if (!spawnableItemDataLookedUp)
+        {
+            spawnableItemDataLookedUp = true;
+            spawnableItemDataField = AccessTools.Field(typeof(Spawnable), "m_itemData");
+        }
+        var item = spawnable == null || spawnableItemDataField == null ? null : spawnableItemDataField.GetValue(spawnable) as SpawnableLibrary.ItemData;
         var dressing = box.m_eventBoxDressingWidget == null ? null : box.m_eventBoxDressingWidget.GetComponentInChildren<EventBoxDressing>();
         string now = (item == null ? "none" : item.Name) + " dressing=" + (dressing == null ? "none" : dressing.gameObject.name)
             + " active=" + Dressed(box);

@@ -489,6 +489,7 @@ internal sealed class NativeProfileMenu : ButtonListMenu
     private Action fieldsLayout;
     private readonly Dictionary<PegUIElement, string> controls = new Dictionary<PegUIElement, string>();
     private readonly HashSet<PegUIElement> selectedControls = new HashSet<PegUIElement>();
+    private Action refreshChoices;
     private bool startup, wizard, pacePage, difficultyPage, paceFromOptions, ownsNativeDialog, loading, cheatsOpen, editing, manage;
     private int page;
     private string saveName, pendingName;
@@ -577,6 +578,7 @@ internal sealed class NativeProfileMenu : ButtonListMenu
             ?? throw new MissingFieldException("ButtonListMenu", "m_allButtons");
         // Native Show dereferences every cached button, including rows Unity destroyed after an earlier rebuild.
         allButtons.Clear();
+        refreshChoices = null;
         // Destroy is deferred; inactive rows cannot inflate the next same-frame layout bounds.
         foreach (var item in owned) if (item != null) { item.SetActive(false); UnityEngine.Object.Destroy(item); }
         paceBounds.Clear(); layoutLogged = false; paceCheckFrame = -1; lastPaceCheck = null;
@@ -810,11 +812,35 @@ internal sealed class NativeProfileMenu : ButtonListMenu
         return row;
     }
 
+    private void BindChoice(PegUIElement control, Func<bool> read, Action<bool> draw)
+    {
+        void Refresh()
+        {
+            bool selected = read();
+            draw(selected);
+            if (selected) selectedControls.Add(control); else selectedControls.Remove(control);
+        }
+        Refresh();
+        refreshChoices += Refresh;
+    }
+
+    private void ChoicesChanged()
+    {
+        // The settings rows stay in place. Rebuilding would re-arm the save-slot double-click guard.
+        if (wizard) Build(); else refreshChoices?.Invoke();
+#if SOLOSTONE_PERF
+        if (!wizard) ProfileChoiceTiming.Ready();
+#endif
+    }
+
     private GameObject ChoiceRow(bool kit, string id, string semanticId, string title, string summary, Func<bool> read, Action select, bool locked)
     {
         var wrapper = Wrapper("SoloStoneProfileChoice-" + semanticId);
         Func<bool> choose = () => {
             if (locked) { NativeProfileSelector.Log("NPC_DIFFICULTY locked id=" + id); return false; }
+#if SOLOSTONE_PERF
+            if (!wizard) ProfileChoiceTiming.Begin(difficultyPage);
+#endif
             select();
             return true;
         };
@@ -828,11 +854,11 @@ internal sealed class NativeProfileMenu : ButtonListMenu
             box.SetButtonText("");
             var oldLabel = ProfileFormKit.Label(box);
             if (oldLabel != null) oldLabel.gameObject.SetActive(false);
-            box.SetChecked(read());
+            BindChoice(box, read, value => box.SetChecked(value));
             box.AddEventListener(UIEventType.RELEASE, _ => {
                 if (Locked()) { box.SetChecked(read()); return; }
                 try { if (!choose()) { box.SetChecked(read()); return; } } catch (Exception error) { box.SetChecked(read()); NativeProfileSelector.ShowError(error.Message); return; }
-                Build();
+                ChoicesChanged();
             });
             control = box;
         }
@@ -840,17 +866,17 @@ internal sealed class NativeProfileMenu : ButtonListMenu
         {
             var plank = Plank("SoloStoneProfileChoiceFallback-" + semanticId, null, "", _ => {
                 try { if (!choose()) return; } catch (Exception error) { NativeProfileSelector.ShowError(error.Message); return; }
-                Build();
+                ChoicesChanged();
             }, false);
             plank.transform.SetParent(content.transform, true);
             control = plank;
-            glyph = Caption(content.transform, read() ? "☑" : "☐", locked ? new Color(.5f, .5f, .5f) : LabelColor, .8f);
+            glyph = Caption(content.transform, "☐", locked ? new Color(.5f, .5f, .5f) : LabelColor, .8f);
+            BindChoice(plank, read, value => ProfileFormKit.SetText(glyph, value ? "☑" : "☐"));
         }
         // A locked level is natively disabled: a real click does nothing (the fallback plank, or the checkbox, ignores input).
         if (locked) control.SetEnabled(false);
         control.name = wrapper.name + "Control";
         controls[control] = semanticId;
-        if (read()) selectedControls.Add(control);
         var name = Caption(content.transform, title, locked ? new Color(.5f, .5f, .5f) : LabelColor, .8f);
         var stats = summary == null ? null : Caption(content.transform, summary, new Color(.76f, .72f, .63f), .6f);
         foreach (var text in new[] { glyph, name, stats }) ProfileFormKit.SingleLine(text);
