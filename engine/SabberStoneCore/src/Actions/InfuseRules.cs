@@ -138,7 +138,7 @@ namespace SabberStoneCore.Actions
             var owner = fallen.Controller;
             if (owner == null) return;
 
-            bool infuseInDeck = !DeckInfuseEnablers.IsEmpty && owner.BoardZone.Interactable.Any(m =>
+            bool infuseInDeck = !DeckInfuseEnablers.IsEmpty && owner.BoardZone.AnyInteractable(m =>
                 !m.IsSilenced && !m.IsDead && !m.ToBeDestroyed && DeckInfuseEnablers.Includes(m.Card));
 
             var candidates = new List<(int EntityId, int ResidenceGen, bool FromDeck)>();

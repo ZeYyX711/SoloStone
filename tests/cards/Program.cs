@@ -361,6 +361,28 @@ SecretScenario("Spellbender", CardClass.MAGE, "tt_010", (game, attacker, defende
         && game.Player1.BoardZone.All(minion => minion.Card.Id != "tt_010a"), "Spellbender redirect/token");
 });
 
+// Measure the warmed queries only. A plain quote still returns its own CostQuote object.
+{
+    var policy = OfflinePoolPolicy.Load();
+    var owner = Fixture(CardClass.MAGE).Player1;
+    var minion = (Minion)Entity.FromCard(owner, Cards.FromId("CS2_182"), zone: owner.HandZone);
+    var card = minion.Card;
+    int Queries() => (policy.AllowsCard(card) ? 1 : 0) + (policy.IsStandard(card) ? 2 : 0)
+        + (policy.IsStandardSet((int)card.Set) ? 4 : 0) + (policy.IsPackEligible(card) ? 8 : 0);
+    int expected = Queries();
+    var first = SabberStoneCore.Actions.CostRules.Quote(owner, minion);
+    long before = GC.GetAllocatedBytesForCurrentThread();
+    int sum = 0;
+    for (int i = 0; i < 1000; i++) sum += Queries();
+    long policyBytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    before = GC.GetAllocatedBytesForCurrentThread();
+    int cost = 0;
+    for (int i = 0; i < 1000; i++) cost += SabberStoneCore.Actions.CostRules.Quote(owner, minion).Amount;
+    long quoteBytes = GC.GetAllocatedBytesForCurrentThread() - before;
+    Console.WriteLine($"1000 warmed calls: pool queries {policyBytes} B, hand quotes {quoteBytes} B");
+    Check(sum == 1000 * expected && cost == 1000 * first.Amount, "repeated queries changed results");
+    Check(policyBytes == 0 && quoteBytes <= 64000, "pool or plain hand quote allocated temporary collections");
+}
 Console.WriteLine($"PASS card catalog policy, {admitted.Length} legal plays, focused effects");
 
 static Game Fixture(CardClass own, int seed = 1701)
