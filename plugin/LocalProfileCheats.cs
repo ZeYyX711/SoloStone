@@ -213,7 +213,7 @@ public sealed partial class LocalProfile
         foreach (var spec in decks)
         {
             if (next.CustomDecks.Count >= MaximumCustomDecks) break;
-            var owned = OwnedAnyVersion(next, allCosmetics);
+            var owned = OwnedAnyVersion(next, false);
             var regularSideCards = spec.Sideboards.SelectMany(board =>
                 board.Cards.Where(id => !LocalDecks.IsVirtualSideboardCard(board.Source, id))).ToArray();
             var allNeeded = spec.Cards.Concat(regularSideCards).ToList();

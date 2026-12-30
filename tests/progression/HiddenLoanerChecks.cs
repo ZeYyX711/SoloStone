@@ -150,6 +150,7 @@ internal static class HiddenLoanerChecks
             using (var sandbox = new LocalProfile(sandboxPath, options))
             {
                 sandbox.PersistNewProfile(options);
+                sandbox.RestoreLoaners();
                 var expected = LocalDecks.PlayerCoreStarterDecks.Single(d => d.Id == mage).CardIds
                     .GroupBy(id => id).ToDictionary(g => g.Key, g => Math.Max(g.Count(), sandbox.TotalOwnedCount(g.Key)));
                 deckId = sandbox.ClaimStarter(mage).Id;

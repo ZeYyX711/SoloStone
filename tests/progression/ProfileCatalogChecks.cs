@@ -633,7 +633,9 @@ internal static class ProfileCatalogChecks
         string dustPath = ProfileCatalog.ProfilePathForId(dustLegacy, dustSlot.Id);
         using (var dust = new LocalProfile(dustPath))
         {
-            var crafted = new LocalCraftingLedger(dust).CommitBatch("CATA_452", CraftDirection.Craft, 1, 0);
+            string unownedCommon = LocalCrafting.CraftableCardIds.First(id => SabberStoneCore.Model.Cards.FromId(id).Rarity == SabberStoneCore.Enums.Rarity.COMMON
+                && dust.OwnedCount(id) == 0 && dust.OwnedCount(id, 1) == 0);
+            var crafted = new LocalCraftingLedger(dust).CommitBatch(unownedCommon, CraftDirection.Craft, 1, 0);
             Check(crafted.Ok && crafted.DustDelta == -40 && dust.DustBalance == ProfileCatalog.UnlimitedDust,
                 "infinite dust did not retain nominal craft quote");
             Check(Read(dustPath).DustBalance == LocalWelcomeGift.Dust && Read(dustPath).LastCraft.DustDelta == -40,

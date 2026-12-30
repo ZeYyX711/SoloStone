@@ -1014,8 +1014,10 @@ internal static class CraftingLedgerTests
         using (var p = new LocalProfile(tokenInfinite)) p.SelectCardBack(0);
         var infiniteData = Read(tokenInfinite); infiniteData.CardTokens.Legendary = 1; Write(tokenInfinite, infiniteData);
         using (var p = new LocalProfile(tokenInfinite)) {
+            string unownedLegend = LocalCrafting.CraftableCardIds.First(id => SabberStoneCore.Model.Cards.FromId(id).Rarity == Rarity.LEGENDARY
+                && p.OwnedCount(id) == 0 && p.OwnedCount(id, 1) == 0 && p.OwnedCount(id, 2) == 0 && p.OwnedCount(id, 3) == 0);
             var ledger = new LocalCraftingLedger(p);
-            Check(!ledger.CraftsWithToken(Legendary) && ledger.CommitBatch(Legendary, CraftDirection.Craft, 1, 0).Ok
+            Check(!ledger.CraftsWithToken(unownedLegend) && ledger.CommitBatch(unownedLegend, CraftDirection.Craft, 1, 0).Ok
                 && Tokens(tokenInfinite).Legendary == 1 && Read(tokenInfinite).LastCraft.Op == LocalCraftOp.Craft
                 && Read(tokenInfinite).LastCraft.DustDelta == -1600 && Read(tokenInfinite).LastCraft.TokenDelta == 0,
                 "infinite dust keeps tokens");
