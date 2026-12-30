@@ -125,6 +125,7 @@ static partial class ProfileMenuRuntimeHarness
         private readonly List<Action> beforeLayout = new();
         private readonly Dictionary<PegUIElement, string> controls = new();
         private readonly HashSet<PegUIElement> selectedControls = new();
+        private Action refreshChoices;
         private bool wizard, pacePage, difficultyPage, startup = false, loading = false, ownsNativeDialog = true, editing;
         private int nextCount, commits;
         private string committed;
@@ -186,6 +187,19 @@ static partial class ProfileMenuRuntimeHarness
             check(lockout.Blocks(100) && lockout.Blocks(100 + ClickLockout.Seconds * .9f),
                 "a production rebuild locks out the second click of a double-click");
             check(!lockout.Blocks(100 + ClickLockout.Seconds + .01f), "the click lockout expires");
+            Time.realtimeSinceStartup = 101;
+            bool second = false, left = false, right = false;
+            var original = rows[0];
+            BindChoice(rows[0], () => !second, value => left = value);
+            BindChoice(rows[1], () => second, value => right = value);
+            check(left && !right, "only the saved choice starts checked");
+            second = true;
+            ChoicesChanged();
+            check(!left && right && selectedControls.SetEquals(new[] { rows[1] }),
+                "changing a choice refreshes the visible and reported selection together");
+            check(rows[0] == original && !lockout.Blocks(101), "unchanged rows accept the next click immediately");
+            Rebuild(false, 2);
+            check(refreshChoices == null, "rebuilding drops callbacks for destroyed choices");
         }
         internal void CheckHover(Action<bool, string> check)
         {

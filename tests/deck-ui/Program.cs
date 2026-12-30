@@ -179,6 +179,28 @@ var lockout = new ClickLockout();
 Check(!lockout.Blocks(0), "no lockout before the first rebuild");
 lockout.Arm(5);
 Check(lockout.Blocks(5) && lockout.Blocks(5.29f) && !lockout.Blocks(5.31f), "lockout lasts about 300 ms");
+var timingRows = new List<string>();
+ProfileChoiceTiming.Begin(false);
+ProfileChoiceTiming.FrameEnded();
+ProfileChoiceTiming.Report(timingRows.Add);
+Check(timingRows.Count == 0, "failed choices do not become successful timings");
+for (int i = 0; i < 257; i++)
+{
+    ProfileChoiceTiming.Begin(i == 1);
+    if (i == 1)
+    {
+        ProfileChoiceTiming.MarkSnapshot();
+        ProfileChoiceTiming.MarkCommit();
+        ProfileChoiceTiming.MarkPersist();
+        ProfileChoiceTiming.MarkPublished();
+    }
+    ProfileChoiceTiming.Ready();
+}
+ProfileChoiceTiming.FrameEnded();
+ProfileChoiceTiming.Report(timingRows.Add);
+Check(timingRows.Count == 256 && timingRows[0].Contains("kind=difficulty") && !timingRows[0].Contains("=na")
+    && timingRows.Skip(1).All(line => line.Contains("publishedAt=na") && !line.Contains("frameEndAt=na")),
+    "the timing ring retains the newest choices in order and distinguishes no-op selections");
 Check(ProfileInputBlock.Reason(true, false, false, true, true) == ProfileInputBlock.Lockout, "a picker plank in its click lockout reports blocked");
 Check(ProfileInputBlock.Reason(true, false, false, true, false) == null, "a picker plank past its lockout is clickable");
 Check(ProfileInputBlock.Reason(true, false, false, false, true) == "profileSelector", "a control the picker does not own stays covered");

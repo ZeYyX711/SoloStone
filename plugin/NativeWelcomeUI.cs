@@ -104,7 +104,7 @@ internal static class NativeWelcomeUI
         {
             if (flow.CanShowAlert)
             {
-                if (profile == null || !profile.WelcomePopupPending || profile.PendingMilestoneCatchUp != null || !idle()) return;
+                if (profile == null || !profile.WelcomePopupPending || profile.HasPendingMilestoneCatchUp || !idle()) return;
                 if (!Show(profile)) return;
                 flow.AlertShown();
                 log?.LogInfo("NATIVE_WELCOME shown");

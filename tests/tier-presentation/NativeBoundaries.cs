@@ -197,7 +197,7 @@ internal class LocalTierRewardPlan
     public List<LocalTierRewardTile> Tiles = new() { new() { Kind = LocalTierRewardTileKind.Pack, Id = 713, Count = 2 } };
     public static IReadOnlyList<LocalTierRewardPlan> Build(IReadOnlyList<LocalTierReward> r, Func<string, string> recipe, Func<int, bool> back, Func<string, string> opponent) => new[] { Next ?? new LocalTierRewardPlan() };
 }
-internal class LocalProfile { public object Pending; public bool PackRevealPending; }
+internal class LocalProfile { public bool HasPendingMatch, PackRevealPending; }
 internal class LocalTierRewardCatchUp
 {
     public static bool LastIdle;

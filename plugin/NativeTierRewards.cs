@@ -31,7 +31,7 @@ internal static class NativeTierRewards
             NativeUIProbe.RewardContextReady && NativeResultsUI.CanStart && !NativeRewardUI.Active
                 && !NativeAchievementToast.Active && !NativeWelcomeUI.ScrollActive
                 && !NativeResultsUI.BlocksEscape && !ClientBridge.OwnsLocalPostMatch
-                && NativeUIProbe.RewardProfile?.Pending == null
+                && NativeUIProbe.RewardProfile?.HasPendingMatch != true
                 && NativeUIProbe.RewardProfile?.PackRevealPending != true,
             NativeResultsUI.PresentTierRewardsOnly,
             error => log?.LogWarning("NATIVE_TIER_CATCHUP " + error));
