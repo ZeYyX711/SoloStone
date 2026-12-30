@@ -32,6 +32,7 @@ internal static class SubSpellRecipes372Proof
         CardDraws();
         BuffImpacts();
         DamageCues();
+        BlackEmpireSubstitutes();
         Console.WriteLine("PASS sub-spell recipes 37.2: every admitted key fires from its real block; four unfireable keys stay out");
     }
 
@@ -226,6 +227,25 @@ internal static class SubSpellRecipes372Proof
         var buffed = Summon(p, "HERO_11bpt");
         Play(g, p, "RLK_958", buffed);
         Cue(g, "RLK_958", DeathKnightBuffPrefab);
+    }
+
+    private static void BlackEmpireSubstitutes()
+    {
+        const string summon = "ReuseFX_Generic_OverrideSpawn_Hop_Super:0b5c0fba1e5808f4481267e5a53279bf";
+        const string draw = "ReuseFX_Generic_DrawAndHold_Purple_FriendlySide_Super:9d1d535697b02bd42ad1bcb52d8e3faf";
+        var g = New("BE_154");
+        Play(g, g.Player1, "BE_154");
+        Cue(g, "BE_154", draw);
+        g = New("BE_270");
+        Play(g, g.Player1, "BE_270");
+        Cue(g, "BE_270", draw);
+        foreach (string id in new[] { "BE_201", "BE_252", "BE_259" })
+        {
+            g = New(id);
+            ICharacter target = id == "BE_201" ? g.Player2.Hero : id == "BE_252" ? Summon(g.Player1, "CS2_182") : null;
+            Play(g, g.Player1, id, target);
+            Cue(g, id, summon);
+        }
     }
 
     private static void DamageCues()
