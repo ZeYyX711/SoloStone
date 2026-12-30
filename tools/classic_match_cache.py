@@ -11,6 +11,8 @@ import UnityPy
 
 def build(client, cache):
     dbf = client / "Data" / "Win" / "dbf.unity3d"
+    if not dbf.exists():
+        dbf = client / "Data" / "OSX" / "dbf.unity3d"
     build_id = (client / ".solostone-client").read_text().strip()
     if not build_id.isalnum():
         raise ValueError("Invalid installed client build identifier")
